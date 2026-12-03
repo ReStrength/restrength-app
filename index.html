@@ -3072,11 +3072,12 @@ async function act(name,el){
     const nm=(prompt(`להעביר את כל המתאמנים של ${k.name} (גם לא פעילים) לאיזה מאמן? הקלידו שם בדיוק.\nאפשרויות: ${others.map(x=>x.name).join(', ')}`,'שיבי')||'').trim(); if(!nm) break;
     const tgt=others.find(x=>x.name.trim()===nm); if(!tgt){toast('לא נמצא מאמן בשם הזה: '+nm);break}
     const mine=S.clients.filter(c=>c.coachId===k.id);
-    if(!confirm(`למחוק את ${k.name} ולהעביר ${mine.length} מתאמנים אל ${tgt.name}?\nאי אפשר לבטל.`)) break;
+    if(!confirm(`למחוק את ${k.name} ולהעביר ${mine.length} מתאמנים אל ${tgt.name}?\nגם הרשאת הכניסה שלו תוסר. אי אפשר לבטל.`)) break;
     let ok=0; for(const c of mine){ if(await updClient(c.id,{coachId:tgt.id})) ok++; }
     if(ok<mine.length){toast(`⚠️ הועברו ${ok} מתוך ${mine.length}. המאמן לא נמחק. נסו שוב.`);break}
+    if(window.FB&&k.email){try{await window.FB.setStaff(k.id,k.email,'')}catch(e){toast('המתאמנים הועברו, אבל הסרת ההרשאה נכשלה. המאמן לא נמחק.');break}}
     try{await S.db.collection('coaches').doc(k.id).delete()}catch(e){toast('המתאמנים הועברו, אבל מחיקת המאמן נכשלה');break}
-    toast(`${k.name} נמחק, ${ok} מתאמנים הועברו אל ${tgt.name}`); break;}
+    toast(`${k.name} נמחק, ההרשאה שלו הוסרה, ${ok} מתאמנים הועברו אל ${tgt.name}`); break;}
   case 'toggleCoach': {if(!isOwner()){toast('רק ירין יכול להשבית או להפעיל מאמן');break}const k=S.coaches.find(x=>x.id===el.dataset.id); if(!k) break;
     const off=k.active!==false; if(!confirm(off?`להשבית את ${k.name}?\nהוא לא יוכל להיכנס למערכת, והמתאמנים שלו נשארים בתיקים.`:`להפעיל מחדש את ${k.name}?`)) break;
     saveDoc('coaches/'+k.id,{active:!off},{merge:true}); toast(off?`${k.name} הושבת`:`${k.name} הופעל`); break;}
