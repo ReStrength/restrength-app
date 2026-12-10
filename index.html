@@ -2116,7 +2116,7 @@ function vClient(){
     <div class="row" style="margin-top:8px">${(c.goals||[]).map(g=>`<span class="chip acc">${esc(GOALS[g]||g)}</span>`).join('')}${(c.status&&c.status!=='active')?`<span class="chip warn">${c.status==='paused'?'בהקפאה':'בארכיון'}</span>`:''}</div></div>
 </div>`;
   const safety=(c.limits?`<div class="safety"><b>⚠ מגבלות והתוויות נגד:</b><span>${esc(c.limits)}</span></div>`:'')+(c.medHistory||c.conditions?`<div class="safety med"><b>🩺 היסטוריה רפואית:</b><span>${esc(c.medHistory||c.conditions)}</span></div>`:'');
-  const main=[['session','תוכנית אימונים'],['prev','היסטוריית אימונים'],['profile','תיק מתאמן']], more=[['progress','גרפי התקדמות'],['assess','מבדקים']];
+  const main=[['session','תוכנית אימונים'],['profile','תיק מתאמן'],['prev','היסטוריית אימונים']], more=[['progress','גרפי התקדמות'],['assess','מבדקים']];
   const chatTab=c.remote?`<button class="tab" role="tab" aria-selected="${S.tab==='portal'}" data-act="tpGoHome">💬 צ'אט ודיווחים${S.tpNew[c.id]&&tpMine(c)?` <span class="tpbadge">${S.tpNew[c.id]}</span>`:''}</button>`:'';
   const moreBadge=S.tpNew[c.id]&&tpMine(c)?` <span class="tpbadge">${S.tpNew[c.id]}</span>`:'';
   const open=S.moreOpen||more.some(t=>t[0]===S.tab)||S.tab==='portal';
