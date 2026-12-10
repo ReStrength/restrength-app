@@ -2011,7 +2011,7 @@ async function abLoad(force){
   AB.busy=false;scheduleRender();setTimeout(abIntroSync,1500)}
 setInterval(()=>{if(document.visibilityState==='visible')abLoad()},180000);
 /* הערות כלליות מארבוקס → תיק המתאמן. טלפון נלקח מהלו״ז של ארבוקס, ההערות מהסינריו "שליפת הערות כלליות לפי טלפון" */
-const ABN_HOOK='https://hook.eu1.make.com/5yfltotwpnmvywv2q6g78xbtx5oraz8c',ABN={t:{},busy:false};
+const ABN_HOOK='https://hook.eu1.make.com/f34py1ltrf3td8je9tu1dlx2m8u84sux',ABN={t:{},busy:false};
 function abPhone(p){p=String(p||'').replace(/\D/g,'');if(p.startsWith('972'))p='0'+p.slice(3);if(p.length===9&&/^[2-9]/.test(p))p='0'+p;return p.length>=10?p:''}
 function abSplitNotes(raw){return String(raw||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(\d{4}-\d{2}-\d{2})[^|]*\|\s*([^:]{0,40}):\s*([\s\S]*)$/);return m?{d:m[1],by:m[2].trim(),t:m[3].trim()}:{d:'',by:'',t:x}})}
 function abClauses(t){return String(t||'').replace(/\s+/g,' ').split(/\s*[,.;\n]\s*|\s+(?=אך |אבל |בנוסף )/).map(x=>x.trim().replace(/^(?:אבל|אך|ו?בנוסף,?)\s+/,'')).filter(x=>x.length>2)}
