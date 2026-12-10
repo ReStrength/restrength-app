@@ -2045,11 +2045,19 @@ async function abDetails(c,ph){if(c.arboxDetAt&&Date.now()-c.arboxDetAt<30*864e5
 async function abNotesSync(c,force){if(!c||!S.db)return false;let ph=abPhone(c.phone);
   if(!ph&&AB.book){const r=AB.book.find(o=>o.p&&abClient(o.n)===c);if(r){ph=abPhone(r.p);if(ph){c.phone=ph;await updClient(c.id,{phone:ph})}}}
   if(!ph)return false;if(!force&&(ABN.t[c.id]&&Date.now()-ABN.t[c.id]<6*3600e3))return false;ABN.t[c.id]=Date.now();abDetails(c,ph);
-  try{const r=await fetch(ABN_HOOK,{method:'POST',body:new URLSearchParams({phone:ph})});if(!r.ok)return false;const j=await r.json();
-    let raw='';try{raw=decodeURIComponent(String(j.notes||''))}catch(e){raw=String(j.notes||'')}raw=raw.trim();if(!raw||raw===c.arboxNotesRaw)return false;
-    const L=abSplitNotes(raw),seen=c.arboxNotesSeen||[],fresh=L.filter(x=>!seen.includes((x.d+x.t).slice(0,80)));
-    const P={arboxNotesRaw:raw,arboxNotes:L.map(x=>(x.by?x.by.split(' ')[0]+(x.d?' ('+x.d.slice(8,10)+'.'+x.d.slice(5,7)+')':'')+': ':'')+x.t).join('\n\n'),arboxNotesAt:Date.now(),arboxNotesSeen:[...seen,...fresh.map(x=>(x.d+x.t).slice(0,80))].slice(-60)};
-    let tmp=Object.assign({},c);fresh.forEach(x=>{const sp=abSpreadPatch(tmp,x.t,x.by?x.by.split(' ')[0]:'ארבוקס',true);Object.assign(P,sp);Object.assign(tmp,sp)});
+  try{const r=await fetch(ABN_HOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:ph})});if(!r.ok)return false;const j=await r.json();
+    let raw='';try{raw=decodeURIComponent(String(j.notes||''))}catch(e){raw=String(j.notes||'')}raw=raw.trim();
+    let iDoc='';try{iDoc=decodeURIComponent(String(j.introDoc||''))}catch(e){iDoc=String(j.introDoc||'')}iDoc=iDoc.trim();
+    const changed=raw&&raw!==c.arboxNotesRaw||iDoc&&iDoc!==c.introDocRaw;if(!changed)return false;
+    const P={arboxNotesAt:Date.now()};
+    if(raw&&raw!==c.arboxNotesRaw){const L=abSplitNotes(raw),seen=c.arboxNotesSeen||[],fresh=L.filter(x=>!seen.includes((x.d+x.t).slice(0,80)));
+      P.arboxNotesRaw=raw;P.arboxNotes=L.map(x=>(x.by?x.by.split(' ')[0]+(x.d?' ('+x.d.slice(8,10)+'.'+x.d.slice(5,7)+')':'')+': ':'')+x.t).join('\n\n');P.arboxNotesSeen=[...seen,...fresh.map(x=>(x.d+x.t).slice(0,80))].slice(-60);
+      let tmp=Object.assign({},c);fresh.forEach(x=>{const sp=abSpreadPatch(tmp,x.t,x.by?x.by.split(' ')[0]:'ארבוקס',true);Object.assign(P,sp);Object.assign(tmp,sp)})}
+    if(iDoc&&iDoc!==c.introDocRaw){P.introDocRaw=iDoc;
+      const dm=iDoc.match(/מאמן\/ת:\s*([^\n·]+)/);const dd=iDoc.match(/·\s*(\d{4}-\d{2}-\d{2})/);
+      P.introDoc=(dm?dm[1].trim():'')+(dd?' ('+dd[1].slice(8,10)+'.'+dd[1].slice(5,7)+'.'+dd[1].slice(2,4)+')':'')+'\n'+iDoc.replace(/^[^\n]*\n/,'');
+      if(dm)P.introDocBy=dm[1].trim();if(!c.introDocAt)P.introDocAt=Date.now();
+      const sp=abSpreadPatch(Object.assign({},c,P),iDoc,'תיעוד מאמן',true);Object.assign(P,sp)}
     if(P.goalsShort&&!c.goalDate){const d=new Date();d.setMonth(d.getMonth()+3);P.goalDate=d.toISOString().slice(0,10)}
     const ok=await updClient(c.id,P);if(ok){Object.assign(c,P);scheduleRender()}return ok}catch(e){return false}}
 async function abIntroSync(){if(ABN.busy||!S.clients)return;ABN.busy=true;try{
