@@ -665,6 +665,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 .ptab td.res .stp button{width:24px;height:22px}
 .pairsplit-col{overflow-x:auto!important;padding:8px 4px!important}
 .pairsplit-col .ptab td.pnotes{min-width:72px!important}
+.pairsplit-col .ptab td.pname{min-width:92px!important}.pairsplit-col .ptab td.rngc{min-width:74px!important;width:74px!important}
 .sheet th,.ptab th{white-space:normal!important}
 .sheet td.name,.ptab td.pname{position:static!important;min-width:90px!important;max-width:0!important;box-shadow:none!important}
 .sheet td.notes,.ptab td.pnotes{min-width:76px!important}
@@ -3629,7 +3630,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261214223000';
+const APP_V='20261214223500';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
