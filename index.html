@@ -3258,6 +3258,14 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   lo.value=a+d;fire(lo);if(hi&&hi.value!==''){hi.value=Number(hi.value)+d;fire(hi)}},true);
 /* אחרי שינוי משקל עבודה – לרענן כדי שיופיעו שדות המשקל בכל סט */
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('[data-f="targetKg"],[data-gm="kg"]'))return;setTimeout(()=>{try{if(typeof editorFocused==='function'&&editorFocused())S.deferred=true;else render()}catch(err){}},400)});
+/* "כל יד" / "בסה״כ": הבחירה נקלטת כבר בנגיעה עצמה. קודם, כשנגעו בכפתור מיד אחרי הקלדה בשדה, הדף התרענן באמצע הלחיצה והיא הלכה לאיבוד */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.dumbbtn[data-act]');if(!b||!S.canWrite)return;
+  try{let ex=null;
+    if(b.dataset.act==='dumbSideG'){const G=S.G;if(!G||!G.edit||G.edit.doc.intro)return;ex=G.edit.doc.exercises[Number(b.dataset.ei)];if(!ex)return;e.preventDefault();ex.dumbSide=b.dataset.v;gSave(0)}
+    else{const ctx=ctxOf(b);if(!ctx||!ctx.edit||ctx.edit.doc.intro)return;ex=ctx.edit.doc.exercises[Number(b.dataset.i)];if(!ex)return;e.preventDefault();ex.dumbSide=b.dataset.v;saveEdit(ctx,0)}
+    const tog=b.closest('.dumbtog');if(tog)tog.querySelectorAll('.dumbbtn').forEach(x=>x.classList.toggle('on',x===b));
+    if(editorFocused())S.deferred=true;else render();
+  }catch(err){}},true);
 /* משקל עבודה בלי מקף = משקל קבוע: שדות המשקל לכל סט (שנפתחים רק עם מקף) נעלמים. משקל שכבר נרשם בסט שבוצע נשאר */
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('[data-f="targetKg"],[data-gm="kg"]'))return;
   try{let v=String(t.value).trim();if(isKgRange(v))return;
@@ -3598,7 +3606,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261214200500';
+const APP_V='20261214202000';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
