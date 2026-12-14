@@ -659,12 +659,12 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 .rng.fx .rngadd{display:block;flex:0 0 100%;text-align:center}
 .rng .rngsep[data-rngdel]{cursor:pointer}
 /* זוגי: תיבת התוצאה נקייה – המספר באמצע התיבה, והחצים מתחתיה (קודם החצים כיסו את המספר) */
-.ptab td.res{min-width:60px!important}
+.ptab td.res{min-width:58px!important}
 .ptab td.res input.si{padding:0 2px!important;text-align:center!important;width:100%;box-sizing:border-box}
 .ptab td.res .stp{position:static!important;transform:none!important;flex-direction:row!important;justify-content:center;gap:4px;margin-top:3px}
 .ptab td.res .stp button{width:24px;height:22px}
-.pairsplit-col{overflow-x:auto!important}
-.pairsplit-col .ptab td.pnotes{min-width:78px!important}
+.pairsplit-col{overflow-x:auto!important;padding:8px 4px!important}
+.pairsplit-col .ptab td.pnotes{min-width:72px!important}
 .sheet th,.ptab th{white-space:normal!important}
 .sheet td.name,.ptab td.pname{position:static!important;min-width:90px!important;max-width:0!important;box-shadow:none!important}
 .sheet td.notes,.ptab td.pnotes{min-width:76px!important}
@@ -3629,7 +3629,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261214222000';
+const APP_V='20261214223000';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
