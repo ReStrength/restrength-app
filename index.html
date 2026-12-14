@@ -1890,8 +1890,13 @@ async function gAct(name,el){
     if(d.intro){d.introSent=d.introSent||{};let ns=0;for(const c of ms){if(d.introSent[c.id])continue;if(await introSend(c,d)){d.introSent[c.id]=Date.now();ns++}} if(ns)setTimeout(()=>toast(`התיעוד נשלח לשקד ✓ (${ns})`),1800);}
     d.status='done'; d.completedAt=Date.now(); await saveDoc('sessions/'+G.edit.id,d); toast(`האימון נשמר בתיק של ${n} משתתפים`); render(); window.scrollTo(0,0); break;}
   case 'gNext': {
+    const wasDone=d.status==='done';
     if(d.status!=='done'&&(d.intro||(d.exercises||[]).some(ex=>Object.values(ex.m||{}).some(mm=>mm.feel||(mm.sets||[]).some(r=>r!==''&&r!=null))))) await gAct('gComplete',el);
-    const nextP=G.sessions.find(x=>x.status==='planned'&&x.id!==G.edit.id&&(x.seq??1)>(d.seq??1)); if(nextP){G.edit={id:nextP.id,doc:gEnsureMembers(clone(nextP))}; render(); window.scrollTo(0,0); break;}
+    const nextP=G.sessions.find(x=>x.status==='planned'&&x.id!==G.edit.id&&(x.seq??1)>(d.seq??1));
+    /* אימון שנסגר עכשיו: התכנון הבא נבנה ממנו (סדר התרגילים והתוצאות העדכניים), גם אם כבר קיים תכנון ישן וריק. תכנון קיים שכבר הוזנו בו תוצאות לא נדרס */
+    const nextUsed=nextP&&(nextP.exercises||[]).some(ex=>Object.values(ex.m||{}).some(mm=>mm&&(mm.feel||(mm.sets||[]).some(r=>r!==''&&r!=null))));
+    const rebuild=nextP&&!wasDone&&d.status==='done'&&!nextUsed;
+    if(nextP&&!rebuild){G.edit={id:nextP.id,doc:gEnsureMembers(clone(nextP))}; render(); window.scrollTo(0,0); break;}
     const ms=groupMembers(G.name);
     const exs=d.exercises.filter(ex=>ex.name).map(ex=>{const ne=gNewEx({...carry(ex),targetSets:ex.targetSets,repMin:ex.repMin,repMax:ex.repMax,targetKg:ex.targetKg});
       if(d.intro){ne.tempoHint='';ne.tempo=tempoKeep(ne.tempo);ms.forEach(c=>{const mm=ex.m[c.id]||{sets:[]};ne.m[c.id]={kg:mm.kg??'',...(mm.height?{height:mm.height}:{}),sets:Array.from({length:Number(ex.targetSets)||2},()=>''),pain:'',adapt:mm.adapt||'',off:!!mm.off}});return ne;}
@@ -1901,9 +1906,9 @@ async function gAct(name,el){
         if(unitOf(mex)!=='sec'&&isUnilateral(ex.name)&&s.type==='up') txt='חד־צדדי: להתקדם במשקל עבודה, עד 8 חזרות';
         ne.m[c.id]={kg:mm.kg??'',sets:Array.from({length:Number(ex.targetSets)||2},()=>''),pain:'',adapt:mm.adapt||'',sugg:(s.type==='up'?'★ ':'')+txt,skg:(unitOf(mex)==='kg'&&s.kg!=null)?s.kg:null};});
       return ne;});
-    const ref=S.db.collection('sessions').doc();
-    const doc={clientId:G.id,group:true,groupName:G.name,label:'1',seq:d.intro?1:(d.seq??1)+1,...(d.intro?{afterIntro:true}:{}),...(d.pairSplit?{pairSplit:true}:{}),quick:d.quick,status:'planned',date:'',notes:'',warmup:d.warmup||'',createdAt:Date.now(),basedOn:G.edit.id,exercises:exs};
-    G.edit={id:ref.id,doc:gEnsureMembers(doc),local:true}; await saveDoc('sessions/'+ref.id,doc); render(); window.scrollTo(0,0); break;}
+    const ref=rebuild?{id:nextP.id}:S.db.collection('sessions').doc();
+    const doc={clientId:G.id,group:true,groupName:G.name,label:'1',seq:rebuild?(nextP.seq??(d.seq??1)+1):(d.intro?1:(d.seq??1)+1),...(d.intro?{afterIntro:true}:{}),...(d.pairSplit?{pairSplit:true}:{}),quick:d.quick,status:'planned',date:'',notes:'',warmup:d.warmup||'',createdAt:Date.now(),basedOn:G.edit.id,exercises:exs};
+    G.edit={id:ref.id,doc:gEnsureMembers(doc),local:!rebuild}; await saveDoc('sessions/'+ref.id,doc); render(); window.scrollTo(0,0); break;}
   }
 }
 
