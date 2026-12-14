@@ -1547,7 +1547,11 @@ function pairCurMap(d,ms,exs,tags){const bl=pairBlocks(exs,tags),now=pairNow(d,m
       const cand=B.idx.filter(i=>{const mm=(exs[i].m||{})[c.id];return mm&&!mm.off&&(mm.sets||[]).length&&filled(mm)<mm.sets.length});
       if(cand.length){cand.sort((x,y)=>filled(exs[x].m[c.id])-filled(exs[y].m[c.id])||x-y);R[c.id]=cand[0];return}}});
   return R}
-function pairNowRefresh(){const G=S.G;if(!G||!G.edit)return;const d=G.edit.doc;if(d.intro||d.pairSplit)return;const ms=groupMembers(G.name);if(ms.length<2)return;
+function pairNowRefresh(){const G=S.G;if(!G||!G.edit)return;const d=G.edit.doc;if(d.intro)return;const ms=groupMembers(G.name);if(ms.length<2)return;
+  /* תוכניות נפרדות: לכל מתאמן עמודה משלו, והצהוב שלו זז לפי התוצאות שהוא מזין */
+  if(d.pairSplit){const exs=d.exercises||[];ms.forEach(c=>{const idxMap=exs.map((_,i)=>i).filter(i=>!exs[i].owner||exs[i].owner===c.id);const subExs=idxMap.map(i=>exs[i]);if(!subExs.length)return;
+    const cur=pairCurMap(d,[c],subExs,groupTags(subExs))[c.id];const gi=cur==null?-1:idxMap[cur];
+    document.querySelectorAll(`[data-pane="g_${c.id}"] tr.prow[data-cid="${c.id}"]`).forEach(tr=>tr.classList.toggle('now',Number(tr.dataset.gex)===gi))});return}
   const exs=d.exercises||[],tags=groupTags(exs);const M=pairCurMap(d,ms,exs,tags);
   document.querySelectorAll('.ptab tr.prow[data-cid]').forEach(tr=>tr.classList.toggle('now',M[tr.dataset.cid]===Number(tr.dataset.gex)))}
 function pairTable(d,ms,exs,tags,idxMap){
