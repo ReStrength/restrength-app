@@ -2975,18 +2975,21 @@ async function act(name,el){
     if(d.intro&&cc&&!(d.introSent||{})[cc.id]){if(await introSend(cc,d)){d.introSent={...(d.introSent||{}),[cc.id]:Date.now()};saveDoc('sessions/'+doneId,{introSent:d.introSent},{merge:true});toast('התיעוד נשלח לשקד ✓')}}
     toast(`${wk(d)} של ${cc?cc.name:''} נשמר עם כל התוצאות`); render(); break;}
   case 'planNext': {
-    let d=ctx.edit.doc;
+    let d=ctx.edit.doc; const wasDone=d.status==='done';
     if(d.status!=='done'){ if(d.intro) introFill(d); if(!d.exercises.some(e=>exStats(e).done.length)){toast('קודם מזינים את תוצאות האימון הזה');return} await act('complete',el); d=ctx.edit.doc; if(d.status!=='done') return; }
     const np=ctx.sessions.find(x=>x.status==='planned'&&String(x.label)===String(d.label)&&x.id!==ctx.edit.id);
-    if(np){ctx.edit={id:np.id,doc:clone(np)};render();window.scrollTo(0,0);return}
+    /* אימון שנסגר עכשיו: התכנון הבא נבנה ממנו (סדר, משקלים ותוכנית עדכניים), גם אם קיים תכנון ישן וריק. תכנון שכבר הוזנו בו תוצאות לא נדרס */
+    const npUsed=np&&(np.exercises||[]).some(e=>(e.sets||[]).some(s=>s&&s.reps!==''&&s.reps!=null));
+    const rebuild=np&&!wasDone&&!npUsed&&(Number(np.seq)||0)>(Number(d.seq)||0);
+    if(np&&!rebuild){ctx.edit={id:np.id,doc:clone(np)};render();window.scrollTo(0,0);return}
     const cc2=clientById(ctx.clientId);
     if(cc2&&!Number(cc2.freq)){
       const fqAns=await new Promise(res=>{const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center';ov.innerHTML=`<div style="background:var(--surface);border-radius:16px;padding:24px;max-width:380px;width:90%;text-align:center"><h3 style="margin:0 0 16px">כמה פעמים בשבוע מתאמן ${esc(String(cc2.name||'').split(' ')[0])}?</h3><div style="display:flex;gap:12px;justify-content:center"><button class="btn big" id="_fq1">פעם בשבוע</button><button class="btn big" id="_fq2">פעמיים בשבוע</button></div></div>`;document.body.appendChild(ov);ov.querySelector('#_fq1').onclick=()=>{document.body.removeChild(ov);res(1)};ov.querySelector('#_fq2').onclick=()=>{document.body.removeChild(ov);res(2)}});
       await updClient(ctx.clientId,{freq:fqAns});
     }
     const base=ctx.sessions.find(x=>x.id===ctx.edit.id)||{id:ctx.edit.id,...d};
-    const next=buildNext(ctx,base,ctx.edit.id); const ref=S.db.collection('sessions').doc();
-    ctx.edit={id:ref.id,doc:next,local:true}; await saveDoc('sessions/'+ref.id,next); updClient(ctx.clientId,{hasPlan:true,pendingApproval:false}); render(); window.scrollTo(0,0); break;}
+    const next=buildNext(ctx,base,ctx.edit.id); const ref=rebuild?{id:np.id}:S.db.collection('sessions').doc();
+    ctx.edit={id:ref.id,doc:next,local:!rebuild}; await saveDoc('sessions/'+ref.id,next); updClient(ctx.clientId,{hasPlan:true,pendingApproval:false}); render(); window.scrollTo(0,0); break;}
   case 'buildFrom': {
     const base=ctx.sessions.find(s=>s.id===el.dataset.id); if(!base) return;
     const next=buildNext(ctx,base,base.id); const ref=S.db.collection('sessions').doc();
