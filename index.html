@@ -1040,6 +1040,20 @@ async function flush(path){
   if(w.pending) flush(path); else setSave(ok?'saved':'error');
 }
 function hasPending(path){const w=writers[path];return !!(w&&(w.pending||w.running))}
+/* שמירה מיידית של כל מה שממתין כשהדף נסגר, מתחלף או עובר לרקע – כדי שעריכה אחרונה לא תלך לאיבוד */
+function flushAll(){try{Object.keys(writers).forEach(p=>{const w=writers[p];if(w&&w.pending){clearTimeout(w.timer);flush(p)}})}catch(e){}}
+window.addEventListener('pagehide',flushAll);window.addEventListener('beforeunload',flushAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll()});
+/* אימון פתוח מתעדכן מהשרת כשמכשיר אחר שינה אותו, כדי שעותק ישן לא ידרוס עבודה חדשה. עריכה מקומית שעוד לא נשמרה תמיד גוברת */
+function adoptRemote(edit,sessions,prep){
+  if(!edit||edit.local||edit.fresh)return;
+  const srv=(sessions||[]).find(x=>x.id===edit.id);if(!srv)return;
+  let j;try{j=JSON.stringify(srv)}catch(e){return}
+  if(edit.srvJson===undefined){edit.srvJson=j;return}
+  if(j===edit.srvJson)return;
+  if(hasPending('sessions/'+edit.id)){edit.srvJson=j;return}
+  if(editorFocused()){S.deferred=true;return}
+  edit.srvJson=j;edit.doc=prep?prep(clone(srv)):clone(srv);
+}
 function onWriteError(e){
   if(e&&e.code==='invalid_argument'){S.canWrite=false;toast('אין לכם הרשאת עריכה בדף הזה – השינויים לא נשמרו');render();return}
   if(e&&e.code==='quota_exceeded'){toast('מאגר הנתונים מלא – פנו לירין');return}
@@ -1161,7 +1175,7 @@ function pushH(ex){if(isSmithPush(ex.name)&&num(ex.height)!=null)return {h:+ex.h
   const re=/(?:הגבהה|גובה)\s*(?:מס['׳]?\s*)?(\d)/;let m=String(ex.name).match(re);if(m)return {h:+m[1],m:m[0],where:'name'};
   if(!/סמית/.test(String(ex.name)+' '+String(ex.tempo||'')))return null;m=String(ex.tempo||'').match(re)||String(ex.tempo||'').match(/מס['׳]?\s*(\d)/);return m?{h:+m[1],m:m[0],where:'tempo'}:null}
 function tempoKeep(t){return String(t||'').split(/\n|(?<=\.)\s+/).map(x=>x.replace(/\s*\(קל\?[^)]*\)/g,'').trim()).filter(x=>x&&!/^(אם\s+)?(עדיין\s+)?(קל|קשה)|היכרות|^קודם\s+לימוד/.test(x)).map(x=>x.replace(/^לימוד\s+ברייסינג\s+ו/,'').replace(/^לימוד\s+/,'').replace(/\.$/,'')).filter(Boolean).join('. ')}
-function carry(ex){return {name:ex.name,unit:ex.unit,group:ex.group||'other',ss:ex.ss||'',rirTarget:ex.rirTarget??3,tempo:ex.tempo||'',...(ex.height!=null&&ex.height!==''?{height:ex.height}:{}),...(ex.owner?{owner:ex.owner}:{})}}
+function carry(ex){return {name:ex.name,unit:ex.unit,group:ex.group||'other',ss:ex.ss||'',rirTarget:ex.rirTarget??3,tempo:ex.tempo||'',...(ex.height!=null&&ex.height!==''?{height:ex.height}:{}),...(ex.owner?{owner:ex.owner}:{}),...(ex.dumbSide?{dumbSide:ex.dumbSide}:{})}}
 function buildNext(ctx,d,docId){
   if(d.intro){const exercises=(d.exercises||[]).filter(e=>e.name).map(ex=>{const cx=carry(ex);const hint='';cx.tempo=tempoKeep(cx.tempo);if(cx.height==='intro')cx.height=7;
       return {id:uid(),...cx,tempoHint:hint,targetSets:num(ex.targetSets)||2,targetKg:ex.targetKg??'',repMin:num(ex.repMin)??8,repMax:num(ex.repMax)??8,prog:[],rec:'',
@@ -1710,6 +1724,7 @@ function vGroup(){
   const done=G.sessions.filter(s=>s.status==='done').sort((a,b)=>(b.seq||0)-(a.seq||0));
   if(G.edit&&!G.sessions.some(s=>s.id===G.edit.id)&&!G.edit.local) G.edit=null;
   if(G.edit&&G.edit.local&&G.sessions.some(s=>s.id===G.edit.id)) G.edit.local=false;
+  try{adoptRemote(G.edit,G.sessions,gEnsureMembers)}catch(e){}
   // אם זה מפגש היכרות מארבוקס — לא לטעון תוכנית ישנה, לפתוח תוכנית חדשה
   const allIntro=ms.length>0&&ms.every(c=>c.intro);
   if(!G.isIntro&&!allIntro&&!G.edit&&(planned[0]||done[0])){const s=planned[0]||done[0]; G.edit={id:s.id,doc:gEnsureMembers(clone(s))};}
@@ -1905,7 +1920,7 @@ async function gAct(name,el){
       ms.forEach(c=>{const mm=ex.m[c.id]||{sets:[]}; const mex={...ex,targetKg:mm.kg??ex.targetKg,sets:(mm.sets||[]).map((r,j)=>({kg:(mm.kgs||[])[j]??'',reps:r})),pain:mm.pain,rpe:mm.rpe};
         const s=suggest(mex,exHistory(gMemCtx(c.id),ex.name),effDflt(c.id)); let txt=s.reason;
         if(unitOf(mex)!=='sec'&&isUnilateral(ex.name)&&s.type==='up') txt='חד־צדדי: להתקדם במשקל עבודה, עד 8 חזרות';
-        ne.m[c.id]={kg:mm.kg??'',sets:Array.from({length:Number(ex.targetSets)||2},()=>''),pain:'',adapt:mm.adapt||'',sugg:(s.type==='up'?'★ ':'')+txt,skg:(unitOf(mex)==='kg'&&s.kg!=null)?s.kg:null};});
+        ne.m[c.id]={kg:mm.kg??'',...(mm.height?{height:mm.height}:{}),...(mm.off?{off:true}:{}),sets:Array.from({length:Number(ex.targetSets)||2},()=>''),pain:'',adapt:mm.adapt||'',sugg:(s.type==='up'?'★ ':'')+txt,skg:(unitOf(mex)==='kg'&&s.kg!=null)?s.kg:null};});
       return ne;});
     const ref=rebuild?{id:nextP.id}:S.db.collection('sessions').doc();
     const doc={clientId:G.id,group:true,groupName:G.name,label:'1',seq:rebuild?(nextP.seq??(d.seq??1)+1):(d.intro?1:(d.seq??1)+1),...(d.intro?{afterIntro:true}:{}),...(d.pairSplit?{pairSplit:true}:{}),quick:d.quick,status:'planned',date:'',notes:'',warmup:d.warmup||'',createdAt:Date.now(),basedOn:G.edit.id,exercises:exs};
@@ -2236,6 +2251,7 @@ function paneHtml(ctx,c,pane,pair){
   const planned=plannedSessions(ctx), done=doneSessions(ctx);
   if(ctx.edit&&ctx.edit.local&&ctx.sessions.some(s=>s.id===ctx.edit.id)) ctx.edit.local=false;
   if(ctx.edit&&!ctx.edit.fresh&&!ctx.edit.local&&!ctx.sessions.some(s=>s.id===ctx.edit.id)) ctx.edit=null;
+  try{adoptRemote(ctx.edit,ctx.sessions)}catch(e){}
   if(ctx.edit&&ctx.edit.fresh&&ctx.sessions.some(s=>s.id===ctx.edit.id)) ctx.edit.fresh=false;
   if(!ctx.edit&&planned.length) ctx.edit={id:planned[0].id,doc:clone(planned[0])};
   if(!ctx.edit&&done.length) ctx.edit={id:done[0].id,doc:clone(done[0])};
@@ -3242,6 +3258,15 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   lo.value=a+d;fire(lo);if(hi&&hi.value!==''){hi.value=Number(hi.value)+d;fire(hi)}},true);
 /* אחרי שינוי משקל עבודה – לרענן כדי שיופיעו שדות המשקל בכל סט */
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('[data-f="targetKg"],[data-gm="kg"]'))return;setTimeout(()=>{try{if(typeof editorFocused==='function'&&editorFocused())S.deferred=true;else render()}catch(err){}},400)});
+/* משקל עבודה בלי מקף = משקל קבוע: שדות המשקל לכל סט (שנפתחים רק עם מקף) נעלמים. משקל שכבר נרשם בסט שבוצע נשאר */
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('[data-f="targetKg"],[data-gm="kg"]'))return;
+  try{let v=String(t.value).trim();if(isKgRange(v))return;
+    if(v!==''&&num(v)==null&&kgLo(v)!==''){t.value=kgLo(v);t.dispatchEvent(new Event('input',{bubbles:true}))}
+    if(t.dataset.gm==='kg'){const G=S.G;if(!G||!G.edit)return;const ex=G.edit.doc.exercises[Number(t.dataset.ei)];const mm=ex&&ex.m&&ex.m[t.dataset.cid];if(!mm||!Array.isArray(mm.kgs))return;
+      let ch=false;mm.kgs=mm.kgs.map((x,j)=>{const done=(mm.sets||[])[j]!==''&&(mm.sets||[])[j]!=null;if(!done&&x!==''&&x!=null){ch=true;return ''}return x});if(ch)gSave(0)}
+    else{const ctx=ctxOf(t),row=t.closest('[data-ex]');if(!ctx||!ctx.edit||!row)return;const ex=ctx.edit.doc.exercises[Number(row.dataset.ex)];if(!ex)return;
+      let ch=false;(ex.sets||[]).forEach(x=>{const done=x&&x.reps!==''&&x.reps!=null;if(x&&!done&&x.kg!==''&&x.kg!=null){x.kg='';ch=true}});if(ch)saveEdit(ctx,0)}
+  }catch(err){}},true);
 /* טווח משקל: עד 2.5 ק"ג */
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('[data-f="targetKg"],[data-gm="kg"]'))return;const m=String(t.value).match(/^\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*$/);if(!m)return;let a=Number(m[1]),b=Number(m[2]);if(b<a)[a,b]=[b,a];
   if(b-a>2.5){b=Math.round((a+2.5)*100)/100;toast('טווח משקל – עד 2.5 ק"ג. עודכן ל-'+a+'-'+b)}const nv=a+'-'+b;if(nv!==t.value.replace(/\s/g,'').replace('–','-')||b-a>2.5){t.value=nv;t.dispatchEvent(new Event('input',{bubbles:true}))}},true);
@@ -3573,7 +3598,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261118185200';
+const APP_V='20261214200500';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
