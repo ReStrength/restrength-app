@@ -653,9 +653,11 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 .sheet,.ptab{min-width:0!important;width:100%;table-layout:auto}
 /* תיבת תוצאה: חץ למעלה מעל המספר, המספר באמצע, חץ למטה מתחתיו */
 .ptab td.res .stp.stpv,.sheet td.res .stp.stpv,.gtable td.res .stp.stpv,td.res .stp.stpv{position:static!important;transform:none!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:3px!important;padding:0!important;margin:0!important;z-index:auto}
-.ptab td.res .stp.stpv button,.sheet td.res .stp.stpv button,.gtable td.res .stp.stpv button,td.res .stp.stpv button{flex:0 0 auto!important;width:100%!important;height:26px!important;min-height:26px!important;font-size:13px!important;line-height:1!important;padding:0!important;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--muted);cursor:pointer}
+.ptab td.res .stp.stpv button,.sheet td.res .stp.stpv button,.gtable td.res .stp.stpv button,td.res .stp.stpv button{flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:0!important;font-size:18px!important;line-height:1!important;padding:2px 12px 4px!important;border:0!important;border-radius:6px;background:transparent!important;color:var(--accent)!important;cursor:pointer}
+.ptab td.res .stp.stpv button[data-step="-1"],.sheet td.res .stp.stpv button[data-step="-1"],.gtable td.res .stp.stpv button[data-step="-1"],td.res .stp.stpv button[data-step="-1"]{padding:4px 12px 2px!important}
+.ptab td.res .stp.stpv button:hover,.sheet td.res .stp.stpv button:hover,.gtable td.res .stp.stpv button:hover,td.res .stp.stpv button:hover{background:var(--surface-2)!important}
 .ptab td.res .stp.stpv input.si,.sheet td.res .stp.stpv input.si,.gtable td.res .stp.stpv input.si,td.res .stp.stpv input.si{flex:0 0 auto!important;padding:0 2px!important;text-align:center!important;margin:0!important;width:100%!important;max-width:none!important;box-sizing:border-box}
-.ptab td.res,.sheet td.res{vertical-align:middle!important}
+.ptab td.res,.sheet td.res{vertical-align:top!important}
 /* חזרות קבועות: בלי מקף ובלי שדה שני, עם קישור קטן "טווח" להוספה */
 .rng.fx .rngsep,.rng.fx input[data-f="repMax"],.rng.fx input[data-gf="repMax"]{display:none!important}
 .rng.fx input[data-f="repMin"],.rng.fx input[data-gf="repMin"]{text-align:center!important}
@@ -1116,8 +1118,9 @@ function carryTempo(ctx,d,ex,old){if(!ctx||!ctx.sessions||d.status!=='done')retu
   if(!nx)return;const ne=(nx.exercises||[]).find(e=>e.name===ex.name);if(!ne)return;
   if((ne.tempo||'')!==old&&(ne.tempo||'')!=='')return;
   ne.tempo=ex.tempo;saveDoc('sessions/'+nx.id,{exercises:nx.exercises},{merge:true,delay:300});}
-function barHint(n){if(isSmithPush(n)||/שכיבות ס[מש]יכה/.test(String(n||'')))return '';n=String(n||'');const b=/סמית/.test(n)?['מוט הסמית',7]:/סייפטי|safety/i.test(n)?['מוט הסייפטי בר',17.5]:/טראפ|trap/i.test(n)?['הטראפ בר',20]:/מוט/.test(n)?['המוט האולימפי',20]:null;return b?`המשקל = פלטות בלבד (${b[0]} ${b[1]} ק"ג לא נספר)`:''}
+function barHint(n){if(isSmithPush(n)||/שכיבות ס[מש]יכה/.test(String(n||'')))return '';n=String(n||'');const b=/סמית/.test(n)?['מוט הסמית',7]:/סייפטי|safety/i.test(n)?['מוט הסייפטי בר',17.5]:/טראפ|trap/i.test(n)?['הטראפ בר',20]:/מוט/.test(n)?['המוט האולימפי',20]:null;return b?(b[0]==='מוט הסייפטי בר'?'המשקל לא כולל את 17.5 קילו ששוקל הספייטי בר.':`המשקל = פלטות בלבד (${b[0]} ${b[1]} ק"ג לא נספר)`):''}
 function isBW(n){const l=libFind(n);return !!(l&&l[1]==='bw'&&!/גומי|שכיבות סמיכה בסמית/.test(String(n)))}
+function shouldJump(ex,v){ex=ex||{};const tg=Math.max(num(ex.repMax)||0,num(ex.repMin)||0);if(unitOf(ex)==='sec'&&tg>0)return v>=tg;return v*10>Math.max(tg,10)+5}
 function unitOf(ex){return ex.unit==='kg'&&num(ex.targetKg)==null&&!/\d/.test(String(ex.targetKg??''))&&!(ex.sets||[]).some(s=>num(s.kg)>0)?'bw':ex.unit}
 function stepFor(group,kg){ const st=S.settings||{}; return num(st.step)??1; }
 function exStats(ex){
@@ -1845,7 +1848,7 @@ function gInput(t){
     try{pairNowRefresh()}catch(e){}
     {const di=document.querySelector('[data-gf="date"]');if(di&&d.date&&di.value!==d.date)di.value=d.date}
     gSave(700);
-    if(!t._step&&t.value!==''&&Number(t.value)*10>Math.max(num(ex.repMax)||0,num(ex.repMin)||0,10)+5){
+    if(!t._step&&t.value!==''&&shouldJump(ex,Number(t.value))){
       /* זוגי/קבוצתי: אחרי הזנת תוצאה – לקפוץ לאותו סט של המתאמן הבא, ואחרי האחרון לסט הבא של המתאמן הראשון, וכך הלאה עד שנגמרים הסטים */
       let memberIds=Object.keys(ex.m||{});
       const spl=t.closest('.pairsplit');
@@ -3234,7 +3237,7 @@ function bind(){
     if(f==='sess.date'){d.date=t.value;saveEdit(ctx,300);return}
     const card=t.closest('[data-ex]'); if(!card) return; const ex=d.exercises[Number(card.dataset.ex)];
     if(t.dataset.set!=null&&t.classList.contains('si')&&t.value!==''){const card0=t.closest('[data-ex]');const ex0=card0&&d.exercises[Number(card0.dataset.ex)];const mx=Math.max(num(ex0&&ex0.repMax)||0,num(ex0&&ex0.repMin)||0,10);
-      if(!t._step&&Number(t.value)*10>mx+5){setTimeout(()=>{const nx=siNext(t);if(nx)nx.focus();else t.blur();},0);}}
+      if(!t._step&&shouldJump(ex0,Number(t.value))){setTimeout(()=>{const nx=siNext(t);if(nx)nx.focus();else t.blur();},0);}}
     if(t.dataset.set!=null){if(!d.date&&t.value!==''){d.date=today();const di=t.closest('[data-pane]')?.querySelector('[data-f="sess.date"]');if(di)di.value=d.date;} const s=ex.sets[Number(t.dataset.set)];
       if(f==='kg'){s.kg=t.value===''?'':(/^\s*\d+(\.\d+)?\s*[-–]\s*\d+(\.\d+)?\s*$/.test(t.value)?t.value.replace(/\s/g,'').replace('–','-'):Number(t.value)||t.value);}
       else s[f]=t.value===''?'':Number(t.value);
@@ -3295,6 +3298,10 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matche
     else if(hi.value!==''||!r.classList.contains('fx')){hi.value='';hi.dispatchEvent(new Event('input',{bubbles:true}));r.classList.add('fx')}};
   document.addEventListener('pointerdown',go,true);document.addEventListener('click',go,true);
   document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-f="repMax"],[data-gf="repMax"]')&&t.value===''){const r=t.closest('.rng');if(r)r.classList.add('fx')}})})();
+/* חזרות: אחרי כתיבת המספר הראשון, Enter או חץ ימינה פותחים טווח ומעבירים את הסמן לשדה המספר השני */
+document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.matches||!t.matches('input[data-f="repMin"],input[data-gf="repMin"]'))return;if(e.key!=='Enter'&&e.key!=='ArrowRight')return;
+  const r=t.closest('.rng');if(!r||!r.classList.contains('fx')||t.value===''||t.disabled||t.readOnly)return;e.preventDefault();e.stopPropagation();
+  r.classList.remove('fx');const hi=r.querySelector('[data-f="repMax"],[data-gf="repMax"]');if(hi){hi.focus();try{hi.select()}catch(x){}}},true);
 /* הכותרת השחורה של טבלת התוכנית נשארת מתחת לסרגל העליון בזמן גלילה */
 (function(){let raf=0;
   const upd=()=>{raf=0;try{const top=document.querySelector('.top');const off=top?Math.max(0,Math.round(top.getBoundingClientRect().bottom)):0;
@@ -3654,7 +3661,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261214225500';
+const APP_V='20261214235959';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
