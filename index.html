@@ -652,9 +652,10 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 .sheet-wrap,.tbl-wrap{overflow:visible!important}
 .sheet,.ptab{min-width:0!important;width:100%;table-layout:auto}
 /* תיבת תוצאה: חץ למעלה מעל המספר, המספר באמצע, חץ למטה מתחתיו */
-.stp.stpv{position:static!important;transform:none!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:3px!important;padding:0!important;margin:0!important;z-index:auto}
-.stp.stpv button{flex:0 0 auto!important;width:100%!important;height:26px!important;min-height:26px!important;font-size:13px!important;line-height:1!important;padding:0!important;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--muted);cursor:pointer}
-td.res .stp.stpv input.si{padding:0 2px!important;text-align:center!important;margin:0!important;width:100%!important;box-sizing:border-box}
+.ptab td.res .stp.stpv,.sheet td.res .stp.stpv,.gtable td.res .stp.stpv,td.res .stp.stpv{position:static!important;transform:none!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:3px!important;padding:0!important;margin:0!important;z-index:auto}
+.ptab td.res .stp.stpv button,.sheet td.res .stp.stpv button,.gtable td.res .stp.stpv button,td.res .stp.stpv button{flex:0 0 auto!important;width:100%!important;height:26px!important;min-height:26px!important;font-size:13px!important;line-height:1!important;padding:0!important;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--muted);cursor:pointer}
+.ptab td.res .stp.stpv input.si,.sheet td.res .stp.stpv input.si,.gtable td.res .stp.stpv input.si,td.res .stp.stpv input.si{flex:0 0 auto!important;padding:0 2px!important;text-align:center!important;margin:0!important;width:100%!important;max-width:none!important;box-sizing:border-box}
+.ptab td.res,.sheet td.res{vertical-align:middle!important}
 /* חזרות קבועות: בלי מקף ובלי שדה שני, עם קישור קטן "טווח" להוספה */
 .rng.fx .rngsep,.rng.fx input[data-f="repMax"],.rng.fx input[data-gf="repMax"]{display:none!important}
 .rng.fx input[data-f="repMin"],.rng.fx input[data-gf="repMin"]{text-align:center!important}
@@ -3653,7 +3654,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261214224500';
+const APP_V='20261214225500';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
