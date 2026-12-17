@@ -775,27 +775,21 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 .fbbody .or{text-align:center;color:#999;font-size:14px}
 .fbbody p{margin:0;color:#555;text-align:center;line-height:1.5}
 .ptab td.res,.sheet td.res,.gtable td.res{vertical-align:middle!important;padding-top:4px!important;padding-bottom:4px!important}
-.gmx-wrap{margin:12px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:visible}
-.gmatrix{border-collapse:collapse;width:100%;table-layout:fixed;font-size:16px}
-.gmatrix th,.gmatrix td{border-bottom:1px solid var(--line);padding:8px 8px;vertical-align:top;text-align:center}
-.gmatrix th.gmx-who{font-size:20px;font-weight:900;padding:10px;background:var(--surface-2);border-inline-start:3px solid var(--line)}
-.gmatrix th.gmx-name,.gmatrix td.gmx-name{width:250px;text-align:start}
+.gmx-wrap{margin:12px 0;overflow-x:auto}
+.gmatrix{width:100%;table-layout:auto;font-size:16px}
+.gmatrix th,.gmatrix td{vertical-align:middle;text-align:center}
+.gmatrix th.gmx-who{font-size:17px;font-weight:800}
+.gmatrix td.gmx-name{text-align:start;min-width:230px}
+.gmatrix td.gmx-sets input,.gmatrix td.gmx-reps input{width:52px;min-height:40px;font-size:17px;font-weight:700;text-align:center;border:1px solid var(--line);border-radius:8px}
+.gmx-rng{display:inline-flex;align-items:center;gap:4px}.gmx-rng span{color:var(--muted)}
+.gmatrix td.gmx-tempo input.gt{width:100%;min-width:130px;min-height:40px;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;box-sizing:border-box}
 .gmatrix tr.gmx-sep td{background:var(--surface-2);font-weight:800;text-align:start;font-size:14px;color:var(--muted);padding:5px 10px}
-.gmatrix td.gmx-m{border-inline-start:3px solid var(--line);padding:8px 6px}
-.gmx-line{display:flex;gap:6px;justify-content:center}
-.gmx-kgi,.gmx-ri{min-height:50px;font-size:22px;font-weight:800;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:4px}
-.gmx-kgi{width:42%}.gmx-ri{width:34%}
-.gmx-feel{display:flex;gap:4px;justify-content:center;margin:6px 0}
-.gmx-feel .fb{flex:1;padding:4px 2px;font-size:14px;min-height:36px}
-.gmx-note{display:block;width:100%;min-height:90px;box-sizing:border-box;font-size:16px;line-height:1.4;border:1.5px dashed var(--line);border-radius:10px;padding:8px;background:#fffdf5;resize:vertical}
-.gmx-note:not(:placeholder-shown){border-style:solid;background:#fff8d6}
-.gmx-top{display:flex;gap:6px;align-items:center}.gmx-top input.gn{flex:1;min-width:0;min-height:46px;font-size:18px;font-weight:800;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px}
+.gmatrix td.gmx-m{min-width:150px}
+.gmatrix .gmx-kgi{width:90px;min-height:42px;font-size:19px;font-weight:800;text-align:center;border:1px solid var(--line);border-radius:8px}
+.gmx-pain{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;color:#c92a2a}
+.gmatrix .gmx-note{display:block;width:100%;min-width:130px;min-height:52px;box-sizing:border-box;margin-top:6px;font-size:14px;border:1px dashed var(--line);border-radius:8px;padding:6px;resize:vertical}
+.gmx-top{display:flex;gap:6px;align-items:center}.gmx-top input.gn{flex:1;min-width:0;min-height:40px;font-size:16px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
 .gmx-mv{display:flex;flex-direction:column;gap:2px}.gmx-mv button{padding:0 8px;min-height:22px;font-size:12px}
-.gmx-plan{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:6px;justify-content:flex-start}
-.gmx-plan label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:2px}
-.gmx-plan input{width:54px;min-height:36px;font-size:16px;font-weight:700;text-align:center;border:1.5px solid var(--line);border-radius:8px}
-.gmx-rng{display:flex;align-items:center;gap:4px}.gmx-rng span{color:var(--muted)}
-td.gmx-name input.gt{width:100%;margin-top:6px;box-sizing:border-box;min-height:36px;font-size:14px;border:1.5px solid var(--line);border-radius:8px;padding:4px 8px}
 </style>
 <div id="fbAuth" class="fbauth" dir="rtl" hidden><div class="fbcard">
  <div class="fbtop"><img id="fbLogo" alt="כוח מחודש"><div class="nm"><span>כוח</span> מחודש</div><div class="sl">מחזירים את הכוח, בונים איכות חיים</div></div>
@@ -1586,19 +1580,20 @@ function Q0(d,PR){return !PR&&gQuick(d)}
 function gMatrix(d,ms,exs){
   const tags=groupTags(exs);
   const head=ms.map(c=>`<th class="gmx-who">${esc(c.name)}</th>`).join('');
-  const rows=exs.map((ex,i)=>{const sec=unitOf(ex);const tg=tags[i]||{};
-    const sep=tg.first&&(tg.ss||exs.some(e=>e.ss))?`<tr class="gmx-sep"><td colspan="${1+ms.length}">${tg.ss?`סופר סט ${tg.n}`:`תרגיל ${tg.n}`}</td></tr>`:'';
+  const rows=exs.map((ex,i)=>{const sec=unitOf(ex);const tg=tags[i]||{};const isSec=sec==='sec';const sm=isSmithPush(ex.name);
+    const sep=tg.first&&(tg.ss||exs.some(e=>e.ss))?`<tr class="gmx-sep"><td colspan="${4+ms.length}">${tg.ss?`סופר סט ${tg.n}`:`תרגיל ${tg.n}`}</td></tr>`:'';
     const cells=ms.map(c=>{const mm=(ex.m||{})[c.id];
       if(!mm) return `<td class="muted">—</td>`;
       if(mm.off) return `<td class="muted small">לא עושה · <button class="linkbtn tiny" data-act="gOn" data-ei="${i}" data-cid="${c.id}" data-write>להוסיף</button></td>`;
-      const isSec=sec==='sec';
-      return `<td class="gmx-m"><div class="gmx-line"><input class="gmx-kgi" type="text" inputmode="decimal" data-gm="kg" data-ei="${i}" data-cid="${c.id}" value="${esc(mm.kg)}" placeholder="${isSec?'—':'ק״ג'}" aria-label="משקל ${esc(c.name)}"><input class="gmx-ri" type="number" min="1" inputmode="numeric" data-gm="r" data-ei="${i}" data-cid="${c.id}" value="${esc(gR(ex,mm))}" placeholder="${isSec?'שנ׳':'חז׳'}" aria-label="${isSec?'שניות':'חזרות'} ${esc(c.name)}"></div>`
-        +`<div class="gmx-feel">${FEEL.map(f=>`<button class="fb ${f[2]}" aria-pressed="${mm.feel===f[0]}" data-act="gFeel" data-v="${f[0]}" data-ei="${i}" data-cid="${c.id}" data-write>${f[1]}</button>`).join('')}</div>`
-        +`<textarea class="gmx-note" rows="2" data-gm="adapt" data-ei="${i}" data-cid="${c.id}" placeholder="הערה אישית ל${esc(String(c.name).split(' ')[0])}…">${esc(mm.adapt)}</textarea></td>`;}).join('');
-    const name=`<td class="gmx-name"><div class="gmx-top"><input class="gn" list="lib" data-gf="name" data-ei="${i}" value="${esc(dn(ex.name))}" placeholder="שם התרגיל"><span class="gmx-mv"><button class="btn ghost sm" data-act="gUp" data-ei="${i}" ${i===0?'disabled':''} data-write aria-label="הזזה למעלה">▲</button><button class="btn ghost sm" data-act="gDown" data-ei="${i}" ${i===exs.length-1?'disabled':''} data-write aria-label="הזזה למטה">▼</button></span></div>`
-      +`<div class="gmx-plan"><label>סטים<input type="number" min="1" max="6" data-gf="targetSets" data-ei="${i}" value="${esc(ex.targetSets)}"></label><label>${sec==='sec'?'שניות':'חזרות'}<span class="gmx-rng"><input type="number" min="0" data-gf="repMin" data-ei="${i}" value="${esc(ex.repMin)}"><span>–</span><input type="number" min="0" data-gf="repMax" data-ei="${i}" value="${num(ex.repMax)!=null&&num(ex.repMax)!==num(ex.repMin)?esc(ex.repMax):''}"></span></label></div><input class="gt" data-gf="tempo" data-ei="${i}" value="${esc(ex.tempo)}" placeholder="טמפו, דגשים"></td>`;
+      const work=sm?gHeightPick(d,mm,i,c.id):(isSec?'<span class="muted">—</span>':`<input class="gmx-kgi" type="text" inputmode="decimal" data-gm="kg" data-ei="${i}" data-cid="${c.id}" value="${esc(mm.kg)}" placeholder="ק״ג" aria-label="משקל עבודה ${esc(c.name)}">`);
+      const pain=mm.feel==='pain'?`<span class="gmx-pain">🤕 כאב</span>`:'';
+      return `<td class="gmx-m">${work}${pain}<textarea class="gmx-note" rows="2" data-gm="adapt" data-ei="${i}" data-cid="${c.id}" placeholder="התאמה אישית ל${esc(String(c.name).split(' ')[0])}…">${esc(mm.adapt)}</textarea></td>`;}).join('');
+    const name=`<td class="gmx-name"><div class="gmx-top"><input class="gn" list="lib" data-gf="name" data-ei="${i}" value="${esc(dn(ex.name))}" placeholder="שם התרגיל"><span class="gmx-mv"><button class="btn ghost sm" data-act="gUp" data-ei="${i}" ${i===0?'disabled':''} data-write aria-label="הזזה למעלה">▲</button><button class="btn ghost sm" data-act="gDown" data-ei="${i}" ${i===exs.length-1?'disabled':''} data-write aria-label="הזזה למטה">▼</button></span></div></td>`
+      +`<td class="gmx-sets"><input type="number" min="1" max="6" data-gf="targetSets" data-ei="${i}" value="${esc(ex.targetSets)}" aria-label="סטים"></td>`
+      +`<td class="gmx-reps"><span class="gmx-rng"><input type="number" min="0" data-gf="repMin" data-ei="${i}" value="${esc(ex.repMin)}" aria-label="חזרות מ"><span>–</span><input type="number" min="0" data-gf="repMax" data-ei="${i}" value="${num(ex.repMax)!=null&&num(ex.repMax)!==num(ex.repMin)?esc(ex.repMax):''}" aria-label="חזרות עד"></span></td>`
+      +`<td class="gmx-tempo"><input class="gt" data-gf="tempo" data-ei="${i}" value="${esc(ex.tempo)}" placeholder="טמפו, דגשים"></td>`;
     return `${sep}<tr class="gmx-row">${name}${cells}</tr>`;}).join('');
-  return `<div class="sheet-wrap gmx-wrap"><table class="sheet gmatrix"><thead><tr><th class="gmx-name">תרגיל</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="sheet-wrap gmx-wrap"><table class="sheet gmatrix"><thead><tr><th class="gmx-name">תרגיל</th><th>סטים</th><th>חזרות</th><th>טמפו / הערות</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function gQuick(d){return !isPairKey(S.G&&S.G.name)&&d.quick!==false}
 function gTop(ex){return isUnilateral(ex.name)?8:Math.min(12,num(ex.repMax)||12)}
