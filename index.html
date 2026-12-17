@@ -774,6 +774,37 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 .fbbody .msg.ok{color:#1e7d32}
 .fbbody .or{text-align:center;color:#999;font-size:14px}
 .fbbody p{margin:0;color:#555;text-align:center;line-height:1.5}
+.ptab td.res,.sheet td.res,.gtable td.res{vertical-align:middle!important;padding-top:4px!important;padding-bottom:4px!important}
+.gmx-wrap{overflow-x:auto;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.gmatrix{border-collapse:collapse;min-width:max-content;width:100%}
+.gmatrix th,.gmatrix td{border-bottom:1px solid var(--line);padding:4px 6px;vertical-align:middle;text-align:center}
+.gmatrix th.gmx-who{border-inline-start:2px solid var(--line);font-size:16px;padding:6px}
+.gmatrix th.gmx-sub{font-size:12px;color:var(--muted);font-weight:600}
+.gmatrix td.gmx-name,.gmatrix th.gmx-name{text-align:start;position:sticky;right:0;background:var(--surface);z-index:1;min-width:150px;max-width:220px}
+.gmatrix td.gmx-kg{border-inline-start:2px solid var(--line)}
+.gmatrix .gmx-kg input,.gmatrix .gmx-r input{width:64px;min-height:38px;font-size:18px;font-weight:700;text-align:center;border:1px solid var(--line);border-radius:8px}
+.gmatrix .gmx-f{white-space:nowrap}.gmatrix .gmx-f .fb{padding:2px 6px;font-size:13px}
+.gmx-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.gmatrix{border-collapse:collapse;min-width:max-content;width:100%;font-size:18px}
+.gmatrix th,.gmatrix td{border-bottom:1px solid var(--line);padding:8px 8px;vertical-align:middle;text-align:center}
+.gmatrix th.gmx-who{border-inline-start:3px solid var(--line);font-size:20px;padding:10px}
+.gmatrix th.gmx-sub{font-size:14px;color:var(--muted);font-weight:600}
+.gmatrix th.gmx-noteh{width:0;padding:0;border:0}
+.gmatrix td.gmx-name,.gmatrix th.gmx-name{text-align:start;position:sticky;right:0;background:var(--surface);z-index:2;min-width:300px;max-width:340px}
+.gmatrix tr.gmx-sep td{background:var(--surface-2);font-weight:800;text-align:start;font-size:15px;color:var(--muted);padding:6px 10px}
+.gmatrix td.gmx-kg{border-inline-start:3px solid var(--line)}
+.gmatrix .gmx-kg input,.gmatrix .gmx-r input{width:76px;min-height:46px;font-size:22px;font-weight:800;text-align:center;border:1.5px solid var(--line);border-radius:10px}
+.gmatrix .gmx-f{white-space:nowrap}.gmatrix .gmx-f .fb{padding:6px 9px;font-size:15px;min-height:40px}
+.gmatrix td.gmx-note{min-width:170px}
+.gmatrix td.gmx-note input{width:100%;min-height:44px;font-size:16px;border:1.5px dashed var(--line);border-radius:10px;padding:6px 8px;background:#fffdf5}
+.gmatrix td.gmx-note input:not(:placeholder-shown){border-style:solid;background:#fff8d6}
+.gmx-top{display:flex;gap:6px;align-items:center}.gmx-top input.gn{flex:1;min-height:46px;font-size:20px;font-weight:800;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px}
+.gmx-mv{display:flex;flex-direction:column;gap:2px}.gmx-mv button{padding:0 8px;min-height:22px;font-size:12px}
+.gmx-plan{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:6px}
+.gmx-plan label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:2px}
+.gmx-plan input{width:64px;min-height:38px;font-size:17px;font-weight:700;text-align:center;border:1.5px solid var(--line);border-radius:8px}
+.gmx-plan input.gt{width:150px;text-align:start;font-weight:500;font-size:15px}
+.gmx-rng{display:flex;align-items:center;gap:4px}.gmx-rng span{color:var(--muted)}
 </style>
 <div id="fbAuth" class="fbauth" dir="rtl" hidden><div class="fbcard">
  <div class="fbtop"><img id="fbLogo" alt="כוח מחודש"><div class="nm"><span>כוח</span> מחודש</div><div class="sl">מחזירים את הכוח, בונים איכות חיים</div></div>
@@ -1118,7 +1149,7 @@ function carryTempo(ctx,d,ex,old){if(!ctx||!ctx.sessions||d.status!=='done')retu
   if(!nx)return;const ne=(nx.exercises||[]).find(e=>e.name===ex.name);if(!ne)return;
   if((ne.tempo||'')!==old&&(ne.tempo||'')!=='')return;
   ne.tempo=ex.tempo;saveDoc('sessions/'+nx.id,{exercises:nx.exercises},{merge:true,delay:300});}
-function barHint(n){if(isSmithPush(n)||/שכיבות ס[מש]יכה/.test(String(n||'')))return '';n=String(n||'');const b=/סמית/.test(n)?['מוט הסמית',7]:/סייפטי|safety/i.test(n)?['מוט הסייפטי בר',17.5]:/טראפ|trap/i.test(n)?['הטראפ בר',20]:/מוט/.test(n)?['המוט האולימפי',20]:null;return b?(b[0]==='מוט הסייפטי בר'?'המשקל לא כולל את 17.5 קילו ששוקל הספייטי בר.':`המשקל = פלטות בלבד (${b[0]} ${b[1]} ק"ג לא נספר)`):''}
+function barHint(n){if(isSmithPush(n)||/שכיבות ס[מש]יכה/.test(String(n||'')))return '';n=String(n||'');const b=/סמית/.test(n)?['מוט הסמית',7]:/סייפטי|safety/i.test(n)?['מוט הסייפטי בר',17.5]:/טראפ|trap/i.test(n)?['הטראפ בר',20]:/מוט/.test(n)?['המוט האולימפי',20]:null;return b?(b[0]==='מוט הסייפטי בר'?'המשקל לא כולל את 17.5 קילו ששוקל הספייטי בר.':b[0]==='מוט הסמית'?"המשקל = מוט הסמית' לא נספר.":`המשקל = פלטות בלבד (${b[0]} ${b[1]} ק"ג לא נספר)`):''}
 function isBW(n){const l=libFind(n);return !!(l&&l[1]==='bw'&&!/גומי|שכיבות סמיכה בסמית/.test(String(n)))}
 function shouldJump(ex,v){ex=ex||{};const tg=Math.max(num(ex.repMax)||0,num(ex.repMin)||0);if(unitOf(ex)==='sec'&&tg>0)return v>=tg;return v*10>Math.max(tg,10)+5}
 function unitOf(ex){return ex.unit==='kg'&&num(ex.targetKg)==null&&!/\d/.test(String(ex.targetKg??''))&&!(ex.sets||[]).some(s=>num(s.kg)>0)?'bw':ex.unit}
@@ -1560,6 +1591,25 @@ function gEnsureMembers(doc){const ms=groupMembers(S.G.name); (doc.exercises||[]
 function gSave(delay){const G=S.G; if(!G||!G.edit) return; return saveDoc('sessions/'+G.edit.id,G.edit.doc,{delay:delay??700})}
 const FEEL=[['easy','קל','up'],['ok','בינוני','ok'],['hard','קשה','warn'],['pain','כאב','bad']];
 const FEEL_RPE={easy:5,ok:7,hard:9,pain:8};
+function Q0(d,PR){return !PR&&gQuick(d)}
+function gMatrix(d,ms,exs){
+  const tags=groupTags(exs);
+  const head1=ms.map(c=>`<th colspan="3" class="gmx-who">${esc(c.name)}</th><th class="gmx-note">הערה אישית</th>`).join('');
+  const head2=ms.map(()=>`<th class="gmx-sub">משקל</th><th class="gmx-sub">חזרות</th><th class="gmx-sub">איך היה</th><th class="gmx-sub gmx-noteh"></th>`).join('');
+  const rows=exs.map((ex,i)=>{const sec=unitOf(ex)==='sec';const tg=tags[i]||{};
+    const sep=tg.first&&(tg.ss||exs.some(e=>e.ss))?`<tr class="gmx-sep"><td colspan="${1+ms.length*4}">${tg.ss?`סופר סט ${tg.n}`:`תרגיל ${tg.n}`}</td></tr>`:'';
+    const cells=ms.map(c=>{const mm=(ex.m||{})[c.id];
+      if(!mm) return `<td colspan="4" class="muted">—</td>`;
+      if(mm.off) return `<td colspan="4" class="muted small">לא עושה · <button class="linkbtn tiny" data-act="gOn" data-ei="${i}" data-cid="${c.id}" data-write>להוסיף</button></td>`;
+      return `<td class="gmx-kg" data-l="משקל"><input type="text" inputmode="decimal" data-gm="kg" data-ei="${i}" data-cid="${c.id}" value="${esc(mm.kg)}" placeholder="${sec?'—':'ק״ג'}"></td>`
+        +`<td class="gmx-r" data-l="${sec?'שניות':'חזרות'}"><input type="number" min="1" inputmode="numeric" data-gm="r" data-ei="${i}" data-cid="${c.id}" value="${esc(gR(ex,mm))}"></td>`
+        +`<td class="gmx-f" data-l="איך היה">${FEEL.map(f=>`<button class="fb ${f[2]}" aria-pressed="${mm.feel===f[0]}" data-act="gFeel" data-v="${f[0]}" data-ei="${i}" data-cid="${c.id}" data-write>${f[1]}</button>`).join('')}</td>`
+        +`<td class="gmx-note" data-l="הערה אישית"><input data-gm="adapt" data-ei="${i}" data-cid="${c.id}" value="${esc(mm.adapt)}" placeholder="הערה ל${esc(String(c.name).split(' ')[0])}"></td>`;}).join('');
+    const name=`<td class="gmx-name"><div class="gmx-top"><input class="gn" list="lib" data-gf="name" data-ei="${i}" value="${esc(dn(ex.name))}" placeholder="שם התרגיל"><span class="gmx-mv"><button class="btn ghost sm" data-act="gUp" data-ei="${i}" ${i===0?'disabled':''} data-write aria-label="הזזה למעלה">▲</button><button class="btn ghost sm" data-act="gDown" data-ei="${i}" ${i===exs.length-1?'disabled':''} data-write aria-label="הזזה למטה">▼</button></span></div>`
+      +`<div class="gmx-plan"><label>סטים<input type="number" min="1" max="6" data-gf="targetSets" data-ei="${i}" value="${esc(ex.targetSets)}"></label><label>${sec?'שניות':'חזרות'}<span class="gmx-rng"><input type="number" min="0" data-gf="repMin" data-ei="${i}" value="${esc(ex.repMin)}"><span>–</span><input type="number" min="0" data-gf="repMax" data-ei="${i}" value="${num(ex.repMax)!=null&&num(ex.repMax)!==num(ex.repMin)?esc(ex.repMax):''}"></span></label><input class="gt" data-gf="tempo" data-ei="${i}" value="${esc(ex.tempo)}" placeholder="טמפו, דגשים"></div>${sec?'':''}</td>`;
+    return `${sep}<tr class="gmx-row" data-gex="${i}">${name}${cells}</tr>`;}).join('');
+  return `<div class="gmx-wrap"><table class="gmatrix"><thead><tr><th rowspan="2" class="gmx-name">תרגיל</th>${head1}</tr><tr>${head2}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
 function gQuick(d){return !isPairKey(S.G&&S.G.name)&&d.quick!==false}
 function gTop(ex){return isUnilateral(ex.name)?8:Math.min(12,num(ex.repMax)||12)}
 function gR(ex,mm){return num(mm.r)??num(ex.repMin)??8}
@@ -1791,15 +1841,16 @@ function vGroup(){
        ${Array.from({length:nSets},(_,j)=>j<mm.sets.length?`<td class="res" data-l="סט ${j+1}">${gSetKg(d,ex,mm,c,i,j)}${gSetHeight(d,ex,mm,c,i,j)}<input class="si" type="number" min="0" inputmode="numeric" data-gm="rep" data-si="${j}" data-ei="${i}" data-cid="${c.id}" value="${esc(mm.sets[j])}" data-st="${setState(ex,{reps:mm.sets[j]})}"></td>`:'<td class="res off"></td>').join('')}
        ${PR?'':`<td class="gadapt" data-l="התאמה אישית"><input data-gm="adapt" data-ei="${i}" data-cid="${c.id}" value="${esc(mm.adapt)}" placeholder=""></td>`}</tr>`}).join('');
     return `${sep}<div class="gex card exrow ${tg.ss?'ssr':''}" data-gex="${i}" data-ex="${i}">
-     <div class="gplan"><input class="gn" list="lib" data-gf="name" data-ei="${i}" value="${esc(dn(ex.name))}" placeholder="שם התרגיל">${barHint(ex.name)?`<div class="unihint">⚖️ ${barHint(ex.name)}</div>`:''}
+     <div class="gplan"><input class="gn" list="lib" data-gf="name" data-ei="${i}" value="${esc(dn(ex.name))}" placeholder="שם התרגיל">${barHint(ex.name)?`<div class="unihint">${/סמית/.test(String(ex.name))?'':'⚖️ '}${barHint(ex.name)}</div>`:''}
       <label>סטים<input type="number" min="1" max="6" data-gf="targetSets" data-ei="${i}" value="${esc(ex.targetSets)}"></label>
       <label>${sec?'שניות':'חזרות'}<span class="rng${rngFx(ex)}"><input type="number" min="0" data-gf="repMin" data-ei="${i}" value="${esc(ex.repMin)}"><span class="rngsep" data-rngdel role="button" title="למחוק את המקף: מספר חזרות קבוע">–</span><input type="number" min="0" data-gf="repMax" data-ei="${i}" value="${num(ex.repMax)!=null&&num(ex.repMax)!==num(ex.repMin)?esc(ex.repMax):''}"><button type="button" class="rngadd" data-rngadd tabindex="-1" title="להוסיף מקף: טווח חזרות" aria-label="להוסיף מקף לטווח חזרות">–</button></span></label>
       <input class="gt" data-gf="tempo" data-ei="${i}" value="${esc(ex.tempo)}" placeholder="טמפו, מנח, דגשים">
       <span class="gacts"><button class="btn ghost sm${S.gPain===i?' painon':''}" data-act="gPain" data-ei="${i}" title="הצעה לשינוי מנח כשיש כאב">🤕 כאב</button><span class="mvarr"><button class="btn ghost sm" data-act="gUp" data-ei="${i}" ${i===0?'disabled':''} data-write data-tip="הזזה למעלה" aria-label="הזזה למעלה">▲</button><button class="btn ghost sm" data-act="gDown" data-ei="${i}" ${i===exs.length-1?'disabled':''} data-write data-tip="הזזה למטה" aria-label="הזזה למטה">▼</button></span><span class="mvcol"><span class="btn ghost sm draggrip" draggable="true" data-drag="${i}" role="button" tabindex="0" title="הזזה וחיבור סופר סט" data-write>⠿</span><span class="mvmenu"><b class="mvh">${tg.ss?'סופר סט':'תרגיל בודד'}</b><button class="btn ghost sm" data-act="gUp" data-ei="${i}" ${i===0?'disabled':''} data-write>▲ הזזה למעלה</button><button class="btn ghost sm" data-act="gDown" data-ei="${i}" ${i===exs.length-1?'disabled':''} data-write>▼ הזזה למטה</button><button class="btn ghost sm" data-act="gJoinPrev" data-ei="${i}" ${i===0?'disabled':''} data-write>🔗 סופר סט עם התרגיל שלפני</button><button class="btn ghost sm" data-act="gJoinNext" data-ei="${i}" ${i===exs.length-1?'disabled':''} data-write>🔗 סופר סט עם התרגיל שאחרי</button>${ex.ss?`<button class="btn ghost sm" data-act="gSplit" data-ei="${i}" data-write>תרגיל בודד</button>`:''}</span></span><button class="btn ghost sm" data-act="gDel" data-ei="${i}" data-write>✕</button></span></div>
      ${S.gPain===i?`<div class="banner bad" style="margin:6px 0"><span><b>🤕 כאב? קודם כל לנסות לשנות מנח:</b> ${painTip(ex.name)} <span class="muted small">אפשר לרשום בעמודה "התאמה אישית" מה שונה.</span></span></div>`:''}${cueHtml(ex.name)}
-     <div class="tbl-wrap"><table class="gtable">${Q?`<thead><tr><th>משתתף</th><th>${isSmithPush(ex.name)?'גובה':'משקל'}</th><th>${sec?'שניות':'חזרות'}</th><th>איך היה?</th>${PR?'':'<th>הערה</th>'}</tr></thead>`:`<thead><tr><th>משתתף</th><th>${isSmithPush(ex.name)?'גובה':'משקל'}</th>${Array.from({length:nSets},(_,j)=>`<th>סט ${j+1}</th>`).join('')}${PR?'':'<th>התאמה אישית</th>'}</tr></thead>`}<tbody>${rows}</tbody></table></div></div>`}).join('');
+     ${Q&&!PR?'':`<div class="tbl-wrap"><table class="gtable">${Q?`<thead><tr><th>משתתף</th><th>${isSmithPush(ex.name)?'גובה':'משקל'}</th><th>${sec?'שניות':'חזרות'}</th><th>איך היה?</th>${PR?'':'<th>הערה</th>'}</tr></thead>`:`<thead><tr><th>משתתף</th><th>${isSmithPush(ex.name)?'גובה':'משקל'}</th>${Array.from({length:nSets},(_,j)=>`<th>סט ${j+1}</th>`).join('')}${PR?'':'<th>התאמה אישית</th>'}</tr></thead>`}<tbody>${rows}</tbody></table></div>`}</div>`}).join('');
   }catch(e){ console.error('vGroup: blocksInner build failed, showing retry instead of crashing the whole page', e); blocksInner=`<div class="banner bad"><b>לא הצלחנו לטעון את טבלת התרגילים.</b> <button class="btn" onclick="render()">ניסיון נוסף</button></div>`; }
-  const blocks=(usePT&&d.pairSplit)?blocksInner:`<div data-pane="g">${blocksInner}</div>`;
+  let mx=''; try{ if(!usePT&&Q0(d,PR)&&exs.length) mx=gMatrix(d,ms,exs); }catch(e){ console.error('gMatrix failed',e); }
+  const blocks=(usePT&&d.pairSplit)?blocksInner:`<div data-pane="g">${mx||blocksInner}</div>`;
   const nextPlanned=planned.find(x=>x.id!==G.edit.id&&(x.seq??1)>(d.seq??1));
   const weeks=G.sessions.slice().sort((a,b)=>(a.seq||0)-(b.seq||0)).filter(s=>!(s.intro&&s.status!=='done'&&s.id!==G.edit.id)).filter((s,k,A)=>A.length>1).map(s=>`<button class="chip" aria-pressed="${s.id===G.edit.id}" data-act="gPick" data-id="${s.id}">${wk(s)}${s.status==='done'?' ✓':''}${s.date?` · ${fmt(s.date).slice(0,5)}`:''}</button>`).join('');
   let rot='';
@@ -2259,7 +2310,7 @@ function progTable(ctx,doc){
     const mixed=exs.some(e=>e.ss);
     const sep=tg.first&&(tg.ss||mixed)?`<tr class="gsep"><td colspan="${nSets+6}"><span>${tg.ss?`סופר סט ${tg.n}`:`תרגיל ${tg.n}`}</span>${tags.filter(x=>x.n===tg.n).length===1?(tg.ss?`<button class="btn ghost sm" data-act="addEx" data-ss="${esc(ex.ss)}" data-i="${i}" data-write>+ תרגיל לסופר סט</button>`:`<button class="btn ghost sm" data-act="joinEx" data-i="${i}" data-write>+ תרגיל לסופר סט</button>`):''}</td></tr>`:'';
     return `${sep}<tr data-ex="${i}" class="exrow ${tg.ss?'ssr':''} ${tg.first?'gfirst':''}${i===CURX?' now':''}">
-     <td class="name" data-l="תרגיל"><span class="nmwrap"><span class="nmview">${esc(dn(ex.name))||'<span class="muted">שם התרגיל</span>'}</span><input list="lib" data-f="name" value="${esc(dn(ex.name))}" placeholder="שם התרגיל"></span>${ex.name&&!libFind(ex.name)?(exAmbig(ex.name)?`<div class="unihint">❓ למה הכוונה? ${exAmbig(ex.name).map(o=>`<button type="button" class="chip" data-act="nameTo" data-i="${i}" data-name="${esc(dn(o))}">${esc(dn(o))}</button>`).join(' ')}</div>`:exNorm(ex.name)?`<div class="unihint">❓ התכוונת ל: <button type="button" class="chip" data-act="nameTo" data-i="${i}" data-name="${esc(dn(exNorm(ex.name).n))}" data-note="${esc(exNorm(ex.name).note)}">${esc(dn(exNorm(ex.name).n))}</button></div>`:`<div class="unihint" title="כדי שכל הצוות ידבר באותה שפה – לבחור שם מהרשימה שנפתחת בהקלדה. פרטים (גובה, חור, זווית) כותבים בהערות">✎ שם לא מהמאגר – עדיף לבחור מהרשימה</div>`):''}${barHint(ex.name)?`<div class="unihint">⚖️ ${barHint(ex.name)}</div>`:''}${!sec&&isUnilateral(ex.name)&&num(ex.repMax)>8?`<div class="unihint">חד־צדדי: מומלץ עד 8 חזרות ולהתקדם במשקל</div>`:''}${!sec&&!isUnilateral(ex.name)&&num(ex.repMax)>12?`<div class="unihint">מעל 12 חזרות: עדיף להוסיף משקל</div>`:''}${prev?`<div class="prevline">${esc(prev)}</div>`:''}${!doc.intro&&doc.status!=='done'&&ex.name&&(ex.sets||[]).some(s=>num(s.reps)==null)?qfillBtn(ctx,ex,i):''}${cueHtml(ex.name)}${cmBtn(ctx,ex,i)}</td>
+     <td class="name" data-l="תרגיל"><span class="nmwrap"><span class="nmview">${esc(dn(ex.name))||'<span class="muted">שם התרגיל</span>'}</span><input list="lib" data-f="name" value="${esc(dn(ex.name))}" placeholder="שם התרגיל"></span>${ex.name&&!libFind(ex.name)?(exAmbig(ex.name)?`<div class="unihint">❓ למה הכוונה? ${exAmbig(ex.name).map(o=>`<button type="button" class="chip" data-act="nameTo" data-i="${i}" data-name="${esc(dn(o))}">${esc(dn(o))}</button>`).join(' ')}</div>`:exNorm(ex.name)?`<div class="unihint">❓ התכוונת ל: <button type="button" class="chip" data-act="nameTo" data-i="${i}" data-name="${esc(dn(exNorm(ex.name).n))}" data-note="${esc(exNorm(ex.name).note)}">${esc(dn(exNorm(ex.name).n))}</button></div>`:`<div class="unihint" title="כדי שכל הצוות ידבר באותה שפה – לבחור שם מהרשימה שנפתחת בהקלדה. פרטים (גובה, חור, זווית) כותבים בהערות">✎ שם לא מהמאגר – עדיף לבחור מהרשימה</div>`):''}${barHint(ex.name)?`<div class="unihint">${/סמית/.test(String(ex.name))?'':'⚖️ '}${barHint(ex.name)}</div>`:''}${!sec&&isUnilateral(ex.name)&&num(ex.repMax)>8?`<div class="unihint">חד־צדדי: מומלץ עד 8 חזרות ולהתקדם במשקל</div>`:''}${!sec&&!isUnilateral(ex.name)&&num(ex.repMax)>12?`<div class="unihint">מעל 12 חזרות: עדיף להוסיף משקל</div>`:''}${prev?`<div class="prevline">${esc(prev)}</div>`:''}${!doc.intro&&doc.status!=='done'&&ex.name&&(ex.sets||[]).some(s=>num(s.reps)==null)?qfillBtn(ctx,ex,i):''}${cueHtml(ex.name)}${cmBtn(ctx,ex,i)}</td>
      <td class="narrow" data-l="סטים">${doc.intro?`<b>2</b>`:`<div class="stepv" data-stepk="sets"><button type="button" class="stp-a" data-step="1" aria-label="להוסיף">▲</button><input type="number" min="1" max="10" data-f="targetSets" value="${esc(ex.targetSets)}" aria-label="סטים"><button type="button" class="stp-a" data-step="-1" aria-label="להוריד">▼</button></div>`}</td>
      <td class="rngc" data-l="חזרות">${doc.intro?`<b dir="ltr">6–8</b>`:`<div class="stepv" data-stepk="rng"><button type="button" class="stp-a" data-step="1" aria-label="להוסיף">▲</button><div class="rng${rngFx(ex)}"><input type="number" min="0" data-f="repMin" value="${esc(ex.repMin)}" aria-label="חזרות מינימום" data-autojump="repMax"><span class="rngsep" data-rngdel role="button" title="למחוק את המקף: מספר חזרות קבוע">–</span><input type="number" min="0" data-f="repMax" value="${num(ex.repMax)!=null&&num(ex.repMax)!==num(ex.repMin)?esc(ex.repMax):''}" aria-label="חזרות מקסימום"><button type="button" class="rngadd" data-rngadd tabindex="-1" title="להוסיף מקף: טווח חזרות" aria-label="להוסיף מקף לטווח חזרות">–</button></div><button type="button" class="stp-a" data-step="-1" aria-label="להוריד">▼</button></div>`}${sec?'<div class="unitnote">שניות</div>':''}</td>
      <td class="kg" data-l="${isSmithPush(ex.name)?'גובה הגבהה בסמית':doc.intro&&isIntroSquat(ex.name)?'משקל עבודה':tOnly(ex.name,doc.intro)?'משקל בסה״כ':sideable(ex.name)?(ex.dumbSide==='total'?'משקל בסה״כ':'משקל כל יד'):'משקל עבודה (בלי המוט)'}">${doc.intro&&isIntroSquat(ex.name)?`<span class="nokg">ללא משקל</span>`:isSmithPush(ex.name)?`<select class="hsel" data-f="height" aria-label="גובה עבודה בהגבהה">${heightOpts(doc).map(h=>`<option value="${h}"${(Number(ex.height)||7)===h?' selected':''}>גובה ${h}</option>`).join('')}</select>`:`${doc.intro||sec?'':'<div class="stepv" data-stepk="kg" data-inc="'+(isDumbbell(ex.name)?1:2.5)+'"><button type="button" class="stp-a" data-step="1" aria-label="להוסיף">▲</button>'}<input type="text" inputmode="decimal" data-f="targetKg"${doc.intro?' readonly tabindex="-1" style="pointer-events:none;background:transparent"':''} value="${esc(doc.intro&&tOnly(ex.name,true)&&(ex.targetKg===''||ex.targetKg==null)?'1-2':ex.targetKg)}" placeholder="${sec?'—':isBW(ex.name)?'משקל גוף':''}" aria-label="${ex.name==='סקוואט'?'טמפו/טווח תנועה':'משקל עבודה בק׳׳ג'}">${doc.intro||sec?'':'<button type="button" class="stp-a" data-step="-1" aria-label="להוריד">▼</button></div>'}${tOnly(ex.name,doc.intro)||barEx(ex.name)?`<div class="muted small" style="font-size:12px">בסה״כ</div>`:doc.intro?'':sideable(ex.name)?`<div class="dumbtog"><button type="button" class="dumbbtn${(ex.dumbSide||'each')==='each'?' on':''}" data-act="dumbSide" data-v="each" data-i="${i}" data-write>כל יד</button><button type="button" class="dumbbtn${ex.dumbSide==='total'?' on':''}" data-act="dumbSide" data-v="total" data-i="${i}" data-write>בסה״כ</button></div>`:''}`}</td>
@@ -3661,7 +3712,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261214235959';
+const APP_V='20261217093000';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
