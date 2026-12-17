@@ -775,7 +775,8 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 .fbbody .or{text-align:center;color:#999;font-size:14px}
 .fbbody p{margin:0;color:#555;text-align:center;line-height:1.5}
 .ptab td.res,.sheet td.res,.gtable td.res{vertical-align:middle!important;padding-top:4px!important;padding-bottom:4px!important}
-.gmx-wrap{margin:12px 0;overflow-x:auto}
+.gmx-wrap{margin:12px -14px;width:calc(100% + 28px);overflow-x:auto}
+.gmx-kgwrap{display:inline-flex;align-items:center;gap:4px;direction:rtl}.gmx-unit{font-size:14px;font-weight:700;color:var(--muted)}
 .gmatrix{width:100%;table-layout:auto;font-size:16px}
 .gmatrix th,.gmatrix td{vertical-align:middle;text-align:center}
 .gmatrix th.gmx-who{font-size:17px;font-weight:800}
@@ -785,7 +786,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 .gmatrix td.gmx-tempo input.gt{width:100%;min-width:130px;min-height:40px;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;box-sizing:border-box}
 .gmatrix tr.gmx-sep td{background:var(--surface-2);font-weight:800;text-align:start;font-size:14px;color:var(--muted);padding:5px 10px}
 .gmatrix td.gmx-m{min-width:150px}
-.gmatrix .gmx-kgi{width:90px;min-height:42px;font-size:19px;font-weight:800;text-align:center;border:1px solid var(--line);border-radius:8px}
+.gmatrix .gmx-kgi{width:86px;min-height:42px;font-size:19px;font-weight:800;text-align:center;border:1px solid var(--line);border-radius:8px}
 .gmx-pain{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;color:#c92a2a}
 .gmatrix .gmx-note{display:block;width:100%;min-width:130px;min-height:52px;box-sizing:border-box;margin-top:6px;font-size:14px;border:1px dashed var(--line);border-radius:8px;padding:6px;resize:vertical}
 .gmx-top{display:flex;gap:6px;align-items:center}.gmx-top input.gn{flex:1;min-width:0;min-height:40px;font-size:16px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
@@ -1585,7 +1586,7 @@ function gMatrix(d,ms,exs){
     const cells=ms.map(c=>{const mm=(ex.m||{})[c.id];
       if(!mm) return `<td class="muted">—</td>`;
       if(mm.off) return `<td class="muted small">לא עושה · <button class="linkbtn tiny" data-act="gOn" data-ei="${i}" data-cid="${c.id}" data-write>להוסיף</button></td>`;
-      const work=sm?gHeightPick(d,mm,i,c.id):(isSec?'<span class="muted">—</span>':`<input class="gmx-kgi" type="text" inputmode="decimal" data-gm="kg" data-ei="${i}" data-cid="${c.id}" value="${esc(mm.kg)}" placeholder="ק״ג" aria-label="משקל עבודה ${esc(c.name)}">`);
+      const work=sm?gHeightPick(d,mm,i,c.id):(isSec?'<span class="muted">—</span>':`<span class="gmx-kgwrap"><input class="gmx-kgi" type="text" inputmode="decimal" data-gm="kg" data-ei="${i}" data-cid="${c.id}" value="${esc(mm.kg)}" placeholder="משקל" aria-label="משקל עבודה ${esc(c.name)}"><span class="gmx-unit">ק״ג</span></span>`);
       const pain=mm.feel==='pain'?`<span class="gmx-pain">🤕 כאב</span>`:'';
       return `<td class="gmx-m">${work}${pain}<textarea class="gmx-note" rows="2" data-gm="adapt" data-ei="${i}" data-cid="${c.id}" placeholder="התאמה אישית ל${esc(String(c.name).split(' ')[0])}…">${esc(mm.adapt)}</textarea></td>`;}).join('');
     const name=`<td class="gmx-name"><div class="gmx-top"><input class="gn" list="lib" data-gf="name" data-ei="${i}" value="${esc(dn(ex.name))}" placeholder="שם התרגיל"><span class="gmx-mv"><button class="btn ghost sm" data-act="gUp" data-ei="${i}" ${i===0?'disabled':''} data-write aria-label="הזזה למעלה">▲</button><button class="btn ghost sm" data-act="gDown" data-ei="${i}" ${i===exs.length-1?'disabled':''} data-write aria-label="הזזה למטה">▼</button></span></div></td>`
