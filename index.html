@@ -1303,7 +1303,7 @@ function tplExercises(id){const t=allTemplates().find(x=>x.id===id); if(!t) retu
 function tplButtons(act,extraAttr){return `<div class="tpls"><span class="muted small">או להתחיל מתבנית:</span>${allTemplates().map(t=>`<button class="chip" data-act="${act}" data-tpl="${t.id}" ${extraAttr||''} data-write title="${esc(t.desc||'')}">${t.id==='intro'?'⭐ ':''}${esc(t.name)}</button>`).join('')}</div>`}
 function wk(x){return x&&x.intro?'מפגש היכרות':'שבוע '+(x?x.seq??1:1)}
 function blankPlan(clientId,label,mode){return {clientId,label:label||'1',seq:1,status:'planned',approved:true,date:'',coach:'',notes:'',warmup:'',exercises:templateExercises(mode),createdAt:Date.now()}}
-function newExercise(){return {id:uid(),name:'',unit:'kg',group:'other',ss:'',rirTarget:3,tempo:'',targetSets:2,targetKg:'',repMin:8,repMax:10,sets:[{kg:'',reps:''},{kg:'',reps:''}],rir:'',pain:'',note:'',sugg:null}}
+function newExercise(){return {id:uid(),name:'',unit:'kg',group:'other',ss:'',rirTarget:3,tempo:'',targetSets:2,targetKg:'',repMin:8,repMax:12,sets:[{kg:'',reps:''},{kg:'',reps:''}],rir:'',pain:'',note:'',sugg:null}}
 function subSessions(ctx){
   ctx.unsub=S.db.collection('sessions').where('clientId','==',ctx.clientId).onSnapshot(snap=>{
     try{snap.docChanges().forEach(ch=>{if(ch.type==='removed'&&!snap.metadata.hasPendingWrites){DELETED.add('sessions/'+ch.doc.id);if(ctx.edit&&ctx.edit.id===ch.doc.id)ctx.edit=null}})}catch(e){}
@@ -1598,7 +1598,7 @@ function gMatrix(d,ms,exs){
     const name=`<td class="gmx-name"><div class="gmx-top"><input class="gn" list="lib" data-gf="name" data-ei="${i}" value="${esc(dn(ex.name))}" placeholder="שם התרגיל"><span class="gmx-mv"><button class="btn ghost sm" data-act="gUp" data-ei="${i}" ${i===0?'disabled':''} data-write aria-label="הזזה למעלה">▲</button><button class="btn ghost sm" data-act="gDown" data-ei="${i}" ${i===exs.length-1?'disabled':''} data-write aria-label="הזזה למטה">▼</button></span></div>`
       +`<div class="gmx-plan"><label>סטים<input type="number" min="1" max="6" data-gf="targetSets" data-ei="${i}" value="${esc(ex.targetSets)}"></label><label>${sec==='sec'?'שניות':'חזרות'}<span class="gmx-rng"><input type="number" min="0" data-gf="repMin" data-ei="${i}" value="${esc(ex.repMin)}"><span>–</span><input type="number" min="0" data-gf="repMax" data-ei="${i}" value="${num(ex.repMax)!=null&&num(ex.repMax)!==num(ex.repMin)?esc(ex.repMax):''}"></span></label></div><input class="gt" data-gf="tempo" data-ei="${i}" value="${esc(ex.tempo)}" placeholder="טמפו, דגשים"></td>`;
     return `${sep}<tr class="gmx-row">${name}${cells}</tr>`;}).join('');
-  return `<div class="gmx-wrap"><table class="gmatrix"><thead><tr><th class="gmx-name">תרגיל</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="sheet-wrap gmx-wrap"><table class="sheet gmatrix"><thead><tr><th class="gmx-name">תרגיל</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function gQuick(d){return !isPairKey(S.G&&S.G.name)&&d.quick!==false}
 function gTop(ex){return isUnilateral(ex.name)?8:Math.min(12,num(ex.repMax)||12)}
