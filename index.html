@@ -3719,7 +3719,15 @@ async function homeVideo(c,i,f,fromCam){const st=()=>document.getElementById('hv
     if(trP){const r=await trP;if(r.t&&!/^ריק\.?$/.test(r.t)){H[i].prevNote=H[i].note||'';H[i].note=r.t;msg='הסרטון עלה והדגשים נכתבו מתוך ההסבר ✓'}else if(r.t){msg='הסרטון עלה. לא שמעתי הסבר בסרטון, הדגשים נשארו כמו שהיו'}else msg='הסרטון עלה, אבל '+r.err}
     await updClient(c.id,{homeEx:H});c.homeEx=H;await tpPublish(c.id,true);toast(msg);render();setTimeout(()=>say(msg.includes('✓')?'✅ '+msg:'⚠️ '+msg,msg.includes('✓')?'#2E7D32':'#C62828'),60);
   }catch(e){toast('ההעלאה נכשלה. בדקו אינטרנט ונסו שוב')}}
+async function gemAct(name){
+  switch(name){
+  case 'tpGemEdit': S.gemEdit=!S.gemEdit;render();break;
+  case 'tpGemSave': {if(!ADM())break;const k=(($('#gemKeyIn')||{}).value||'').trim();if(k.length<20||/\s/.test(k)){toast('המפתח לא נראה תקין. מעתיקים אותו שוב מ-aistudio.google.com');break}const ok=await saveDoc('settings/meta',{...(S.meta||{}),gemKey:k});if(ok){S.meta={...(S.meta||{}),gemKey:k};S.gemEdit=false;try{localStorage.removeItem('rs_gem_models')}catch(e){}toast('ג׳מיני מחובר ✓')}else toast('השמירה נכשלה');render();break;}
+  case 'tpGemTest': {const o=$('#gemTestOut');if(o)o.textContent='בודק…';try{const L=await gemModels(gemKey());const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+L[0]+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':gemKey()},body:JSON.stringify({contents:[{parts:[{text:'ענה במילה אחת: תקין'}]}]})});const j=await r.json().catch(()=>({}));if(o)o.textContent=r.ok?'✅ החיבור תקין ('+L[0]+')':'⚠️ '+r.status+' '+String((j.error&&j.error.message)||'').slice(0,140)}catch(e){if(o)o.textContent='⚠️ אין חיבור'}break;}
+  }
+}
 async function tpAct(name,el){
+  if(name==='tpGemEdit'||name==='tpGemSave'||name==='tpGemTest') return gemAct(name);
   const c=client(); if(!c) return;
   switch(name){
   case 'tpCreate': await tpPublish(c.id); break;
@@ -3766,9 +3774,6 @@ async function tpAct(name,el){
   case 'tpImport': {const o=(S.tpReps[c.id]||[]).find(x=>x.r===el.dataset.r); if(!o) return; if(await tpImportLog(c,o)) toast('נוסף להיסטוריה ✓ (אימון עצמאי)'); break;}
   case 'tpHRec': {const i=+el.dataset.i;if(!navigator.mediaDevices||!window.MediaRecorder){toast('המכשיר לא תומך בצילום מתוך האפליקציה. משתמשים ב"מהגלריה"');break}const H=tpHRead(c);await updClient(c.id,{homeEx:H});c.homeEx=H;const f=await recWithDelay();if(f)await homeVideo(clientById(c.id)||c,i,f,true);break;}
   case 'tpHVid': {const i=+el.dataset.i;const H=tpHRead(c);await updClient(c.id,{homeEx:H});c.homeEx=H;tpPickFile(f=>homeVideo(clientById(c.id)||c,i,f,false));break;}
-  case 'tpGemEdit': S.gemEdit=!S.gemEdit;render();break;
-  case 'tpGemSave': {if(!ADM())break;const k=(($('#gemKeyIn')||{}).value||'').trim();if(!/^AIza[\w-]{30,}$/.test(k)){toast('זה לא נראה כמו מפתח של ג׳מיני (מתחיל ב-AIza)');break}const ok=await saveDoc('settings/meta',{...(S.meta||{}),gemKey:k});if(ok){S.meta={...(S.meta||{}),gemKey:k};S.gemEdit=false;try{localStorage.removeItem('rs_gem_models')}catch(e){}toast('ג׳מיני מחובר ✓')}else toast('השמירה נכשלה');render();break;}
-  case 'tpGemTest': {const o=$('#gemTestOut');if(o)o.textContent='בודק…';try{const L=await gemModels(gemKey());const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+L[0]+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':gemKey()},body:JSON.stringify({contents:[{parts:[{text:'ענה במילה אחת: תקין'}]}]})});const j=await r.json().catch(()=>({}));if(o)o.textContent=r.ok?'✅ החיבור תקין ('+L[0]+')':'⚠️ '+r.status+' '+String((j.error&&j.error.message)||'').slice(0,140)}catch(e){if(o)o.textContent='⚠️ אין חיבור'}break;}
   case 'tpVid': tpPickFile(async f=>{
     if(f.size>300*1048576){toast('הקובץ גדול מדי (עד 300MB)');return}
     if(/^video/.test(f.type)&&f.size>12*1048576){toast('מכווץ את הסרטון… 0% (לא לסגור את המסך)');f=await shrinkVideo(f,p=>toast('מכווץ את הסרטון… '+Math.round(p*100)+'% (לא לסגור את המסך)'))}
