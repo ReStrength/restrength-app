@@ -795,6 +795,21 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 .gmatrix .gmx-note{display:block;width:100%;min-width:130px;min-height:52px;box-sizing:border-box;margin-top:6px;font-size:14px;border:1px dashed var(--line);border-radius:8px;padding:6px;resize:vertical}
 .gmx-top{display:flex;gap:6px;align-items:center}.gmx-top input.gn{flex:1;min-width:0;min-height:40px;font-size:16px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
 .gmx-mv{display:flex;flex-direction:column;gap:2px}.gmx-mv button{padding:0 8px;min-height:22px;font-size:12px}
+
+/* תוכנית מרווחת: כל רוחב המסך, ותיבות משקל רחבות מספיק לטווח */
+.wrap:has(.sheet,.gtable,.gmatrix){max-width:none!important;padding-left:max(4px,env(safe-area-inset-left,0px))!important;padding-right:max(4px,env(safe-area-inset-right,0px))!important}
+.wrap:has(.sheet,.gtable,.gmatrix) .card:has(.sheet,.gtable,.gmatrix){padding-inline:4px}
+.sheet td.kg{width:150px!important;min-width:136px}
+.sheet td.kg input{min-width:128px;font-size:19px!important;padding-inline:2px}
+.sheet td.name{min-width:170px}
+.sheet td.notes{min-width:150px}
+.wrap .gtable td.gname{min-width:200px}
+.wrap .gtable td.gkg{width:136px!important;min-width:128px!important;max-width:none!important}
+.wrap .gtable td.gkg input{max-width:none!important;min-width:118px!important;font-size:19px!important}
+@media (max-width:900px){.wrap .gtable td.gkg{width:108px!important;min-width:104px!important}.wrap .gtable td.gkg input{min-width:98px!important;font-size:17px!important}.gtable td{padding-inline:0}.gtable th{padding-inline:2px}.wrap .gtable td.pname{min-width:136px!important;width:136px!important;padding-inline:2px!important}.wrap .gtable td.pname input{font-size:15px!important}.wrap .gtable td.pwho{min-width:52px!important;width:52px!important;padding-inline:2px!important}.wrap .gtable td.pnotes{min-width:104px!important;width:104px!important}.wrap .gtable td.narrow{min-width:44px!important;width:44px!important}.wrap .gtable td.acts{min-width:70px!important;width:70px!important;white-space:normal!important}.wrap .gtable td.rngc{width:76px!important;min-width:76px!important}}
+.gmatrix .gmx-kgi{width:128px!important}
+.ki{letter-spacing:-.02em}
+@media (max-width:900px){.sheet th{padding-inline:3px;font-size:14px}.sheet th.setcol{min-width:70px}.sheet td.res{width:76px}.sheet td.name{min-width:150px}.sheet td.notes{min-width:80px}.sheet td.name button,.sheet td.name .btn,.sheet td.name .pchip{white-space:normal;max-width:100%}.sheet td.narrow{width:52px}.sheet td.rngc{width:80px}.sheet td.acts .btn{padding-inline:4px}}
 </style>
 <div id="fbAuth" class="fbauth" dir="rtl" hidden><div class="fbcard">
  <div class="fbtop"><img id="fbLogo" alt="כוח מחודש"><div class="nm"><span>כוח</span> מחודש</div><div class="sl">מחזירים את הכוח, בונים איכות חיים</div></div>
