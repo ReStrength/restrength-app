@@ -3425,7 +3425,8 @@ const TPB='https://yaringohar.com/clinic/', TPAGE='https://restrength.github.io/
 S.tpReps={}; S.tpNew={}; S.tpBusy={}; S.tpUrls={};
 const tpCx={};
 async function tpCtx(c){if(!c||!c.portal)return null;const p=c.portal;if(tpCx[p.s])return tpCx[p.s];const raw=PC.unb64u(p.k);const o={s:p.s,k:await PC.key(raw),w:await PC.wOf(raw)};tpCx[p.s]=o;return o}
-function tpWa(c,txt){let p=String(c.phone||'').replace(/[^\d]/g,'');if(p.startsWith('0'))p='972'+p.slice(1);return 'https://wa.me/'+(p.length>=11?p:'')+'?text='+encodeURIComponent(txt)}
+function waNum(raw){let p=String(raw||'').replace(/[^\d]/g,'');if(p.startsWith('00'))p=p.slice(2);if(p.startsWith('972'))p=p;else if(p.startsWith('0'))p='972'+p.slice(1);else if(p.length===9&&/^[5-9]/.test(p))p='972'+p;return /^972\d{8,9}$/.test(p)?p:''}
+function tpWa(c,txt){const p=waNum(c.phone)||waNum(c.phone2);return 'https://wa.me/'+p+'?text='+encodeURIComponent(txt)}
 function fqTxt(f){return {'1':'פעם בשבוע','2':'פעמיים בשבוע','7':'כל יום','d1':'פעם ביום','d2':'פעמיים ביום','d3':'שלוש פעמים ביום'}[f]||(f+' פעמים בשבוע')}
 function tpHomeMsg(c){const H=(c.homeEx||[]).filter(x=>x.n);const f=String(c.name).split(' ')[0];return `שלום ${f}, הכנתי לך תרגילים לבית`+(H.some(x=>x.m)?' עם סרטון שלי':'')+':\n'+H.map((x,i)=>`${i+1}. ${x.n}`+(x.sets||x.reps?` – ${x.sets?x.sets+' סטים':''}${x.sets&&x.reps?' × ':''}${x.reps?x.reps+(x.unit==='sec'?' שניות':' חזרות'):''}`:'')+(x.fq?` · ${fqTxt(x.fq)}`:'')).join('\n')+`\n\nהכל נמצא בדף האישי שלך${H.some(x=>x.m)?', כולל הסרטונים':''}:\n${tpLink(c)}`}
 function tpOwner(c){return c.portalOwner||c.coachId||''}
@@ -3620,7 +3621,12 @@ function tPortalBody(c){
 function tpInbox(){const L=S.clients.filter(c=>c.portal&&tpMine(c)&&S.tpNew[c.id]&&(c.remote||ttype(c)==='remote'||(c.homeEx||[]).some(x=>x&&x.n))).map(c=>({c,n:S.tpNew[c.id],last:(S.tpReps[c.id]||[])[0]}));
   if(!L.length) return '';
   return `<div class="card tpinbox"><h2 style="margin:0 0 6px">📩 התיבה שלי: הודעות מהמתאמנים</h2>${L.map(x=>`<button class="tpinrow" data-tpopen="${x.c.id}"><b>${esc(x.c.name)}</b> <span class="tpbadge">${x.n}</span><span class="muted small">${x.last?(x.last.kind==='pain'?'🤕 דיווח כאב':x.last.kind==='log'?'🏋️ תיעוד אימון':x.last.kind==='media'?'📷 צילום / סרטון':x.last.kind==='done'?'✓ תרגול בבית':'✍️ הודעה'):''}</span></button>`).join('')}</div>`}
-document.addEventListener('click',e=>{const a=e.target.closest('a[data-own]');if(a){const c=client();if(c&&S.meId&&tpOwner(c)!==S.meId)updClient(c.id,{portalOwner:S.meId})}const b=e.target.closest('[data-tpopen]');if(b){openClient(b.dataset.tpopen,'portal')}},true);
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-own]');if(a){const c=client();if(c&&S.meId&&tpOwner(c)!==S.meId)updClient(c.id,{portalOwner:S.meId});
+    /* ווטסאפ ישר לשיחה עם המתאמן: אם אין מספר תקין בתיק, מבקשים אותו עכשיו ושומרים בתיק */
+    if(c&&/wa\.me\//.test(a.href)){const txt=decodeURIComponent((a.href.split('?text=')[1]||''));let num=waNum(c.phone)||waNum(c.phone2);
+      if(!num){e.preventDefault();const v=prompt('מה מספר הטלפון של '+String(c.name).split(' ')[0]+'? (יישמר בתיק המתאמן)','');num=waNum(v);if(!num){if(v)toast('המספר לא נראה תקין. כותבים למשל 0501234567');return}
+        updClient(c.id,{phone:'0'+num.slice(3)});c.phone='0'+num.slice(3);window.open('https://wa.me/'+num+'?text='+encodeURIComponent(txt),'_blank','noopener');setTimeout(render,300);return}
+      a.href='https://wa.me/'+num+'?text='+encodeURIComponent(txt)}}const b=e.target.closest('[data-tpopen]');if(b){openClient(b.dataset.tpopen,'portal')}},true);
 /* אימון שהמתאמן תיעד בדף נכנס לבד להיסטוריה של התוכנית (אפשר לפתוח ולערוך) */
 async function tpImportLog(c,o){
   const id=('tp_'+c.id+'_'+o.r).replace(/[^A-Za-z0-9_-]/g,'');
