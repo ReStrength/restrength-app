@@ -362,6 +362,7 @@ td.res input.si{-moz-appearance:textfield;padding-right:24px!important}td.res in
 .report .stats{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0}
 .report .stat{flex:1 1 150px;background:#faf6f5;border-radius:12px;padding:14px;text-align:center}
 .pg-hero .stats{display:flex;gap:12px;flex-wrap:wrap}.pg-hero .stat{flex:1 1 140px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));border-radius:12px;padding:12px;text-align:center;font-size:15px}.pg-hero .stat b{display:block;font-size:30px;line-height:1.15;color:var(--accent-text)}
+.hxslot{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--surface)}.hxname{font-size:17px;font-weight:700;margin-bottom:6px}.hxin{width:100%;font:inherit;font-size:17px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;box-sizing:border-box}.hxdl{font-size:14px;color:var(--muted);margin:8px 0 4px}.hx-chips{display:flex;flex-wrap:wrap;gap:6px}.hx-chips .chip{border-radius:999px;min-height:34px;padding:4px 12px;font-size:14px;cursor:pointer}.hx-chips .chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .pg-goals{border-inline-start:5px solid #2E7D32;font-size:17px;line-height:1.6}
 .report .stat b{display:block;font-size:30px;color:var(--accent)}
 .report table{width:100%;border-collapse:collapse;margin-top:8px}
@@ -1386,7 +1387,7 @@ function render(){
     else if(!S.meId) html+=vLogin();
     else {
     try{
-      html+= S.view==='client'?vClient(): S.view==='settings'?vSettings(): (S.view==='manager'&&MGR.includes(S.meId))?vManager()+`<h2 style="margin:28px 0 10px">⚙️ הגדרות</h2>`+vSettings(): S.view==='group'?vGroup(): vCoaches();
+      html+= S.view==='client'?vClient(): S.view==='settings'?vSettings(): (S.view==='manager'&&MGR.includes(S.meId))?vManager()+`<h2 style="margin:28px 0 10px">⚙️ הגדרות</h2>`+gemCard()+vSettings(): S.view==='group'?vGroup(): vCoaches();
     }catch(e){
       console.error('render: view crashed, showing fallback instead of a blank screen', e);
       html+=`<div class="banner bad"><b>המסך הזה נתקע בטעינה.</b> אפשר לנסות לרענן או לחזור למתאמנים.<div class="row" style="margin-top:8px"><button class="btn" onclick="location.reload()">🔄 רענון</button><button class="btn ghost" onclick="S.view='coaches';S.G=null;render()">← למתאמנים</button></div><div class="muted small" style="margin-top:6px;direction:ltr;text-align:left">${esc(String((e&&e.message)||e))}</div></div>`;
@@ -2821,6 +2822,12 @@ function tProfile(c){
 }
 
 /* ----- settings ----- */
+function gemCard(){if(!ADM())return '';const k=gemKey();
+  return `<div class="card" style="border:2px solid #7B1FA2"><h2 style="margin-top:0">🎙️ חיבור ג׳מיני (תמלול הסבר בסרטון לדגשים)</h2>
+   <p class="muted small" style="margin-top:0">מכניסים פעם אחת. המפתח נשמר בהגדרות הסטודיו ומשמש את כל המאמנים כשהם מצלמים תרגילים לבית. המאמנים לא רואים ולא יכולים לשנות אותו.</p>
+   ${k&&!S.gemEdit?`<div class="row"><span class="chip up">✓ מחובר (מפתח שמסתיים ב-${esc(k.slice(-4))})</span><button class="btn ghost sm" data-act="tpGemEdit" data-write>החלפת מפתח</button><button class="btn ghost sm" data-act="tpGemTest" data-write>בדיקת חיבור</button></div>`:
+   `<div class="row" style="align-items:stretch"><input id="gemKeyIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="מדביקים כאן את המפתח (מתחיל ב-AIza)" style="flex:1;min-width:240px;direction:ltr;font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px"><button class="btn primary" data-act="tpGemSave" data-write>שמירה</button>${k?`<button class="btn ghost" data-act="tpGemEdit" data-write>ביטול</button>`:''}</div>`}
+   <div class="small" id="gemTestOut" style="margin-top:6px"></div></div>`}
 function vSettings(){
   const cues=Object.entries(S.cues||{}).sort((a,b)=>a[0].localeCompare(b[0],'he'));
   const ce=S.cueEdit&&S.cues&&S.cues[S.cueEdit]?S.cues[S.cueEdit]:{t:'',v:''};
@@ -3419,7 +3426,8 @@ S.tpReps={}; S.tpNew={}; S.tpBusy={}; S.tpUrls={};
 const tpCx={};
 async function tpCtx(c){if(!c||!c.portal)return null;const p=c.portal;if(tpCx[p.s])return tpCx[p.s];const raw=PC.unb64u(p.k);const o={s:p.s,k:await PC.key(raw),w:await PC.wOf(raw)};tpCx[p.s]=o;return o}
 function tpWa(c,txt){let p=String(c.phone||'').replace(/[^\d]/g,'');if(p.startsWith('0'))p='972'+p.slice(1);return 'https://wa.me/'+(p.length>=11?p:'')+'?text='+encodeURIComponent(txt)}
-function tpHomeMsg(c){const H=(c.homeEx||[]).filter(x=>x.n);const f=String(c.name).split(' ')[0];return `שלום ${f}, הכנתי לך תרגילים לבית`+(H.some(x=>x.m)?' עם סרטון שלי':'')+':\n'+H.map((x,i)=>`${i+1}. ${x.n}`+(x.sets||x.reps?` – ${x.sets?x.sets+' סטים':''}${x.sets&&x.reps?' × ':''}${x.reps?x.reps+(x.unit==='sec'?' שניות':' חזרות'):''}`:'')+(x.fq?` · ${x.fq==='7'?'כל יום':x.fq==='1'?'פעם בשבוע':x.fq+' פעמים בשבוע'}`:'')).join('\n')+`\n\nהכל נמצא בדף האישי שלך${H.some(x=>x.m)?', כולל הסרטונים':''}:\n${tpLink(c)}`}
+function fqTxt(f){return {'1':'פעם בשבוע','2':'פעמיים בשבוע','7':'כל יום','d1':'פעם ביום','d2':'פעמיים ביום','d3':'שלוש פעמים ביום'}[f]||(f+' פעמים בשבוע')}
+function tpHomeMsg(c){const H=(c.homeEx||[]).filter(x=>x.n);const f=String(c.name).split(' ')[0];return `שלום ${f}, הכנתי לך תרגילים לבית`+(H.some(x=>x.m)?' עם סרטון שלי':'')+':\n'+H.map((x,i)=>`${i+1}. ${x.n}`+(x.sets||x.reps?` – ${x.sets?x.sets+' סטים':''}${x.sets&&x.reps?' × ':''}${x.reps?x.reps+(x.unit==='sec'?' שניות':' חזרות'):''}`:'')+(x.fq?` · ${fqTxt(x.fq)}`:'')).join('\n')+`\n\nהכל נמצא בדף האישי שלך${H.some(x=>x.m)?', כולל הסרטונים':''}:\n${tpLink(c)}`}
 function tpOwner(c){return c.portalOwner||c.coachId||''}
 function tpMine(c){return !!(S.meId&&tpOwner(c)===S.meId)}
 function tpLink(c){return TPAGE+'#'+c.portal.s+'.'+c.portal.k}
@@ -3588,19 +3596,23 @@ function tPortalBody(c){
     <div class="row" style="margin-top:10px"><button class="btn" data-act="tpHAdd" data-write>+ תרגיל</button>${H.length?`<button class="btn primary" data-act="tpHSave" data-write>שמירה ועדכון הדף</button>`:''}${H.some(x=>x.n)&&c.portalPub?`<a class="btn primary" data-own="1" style="background:#25D366;border-color:#25D366" href="${esc(tpWa(c,tpHomeMsg(c)))}" target="_blank" rel="noopener">📲 שליחת התרגילים בווטסאפ</a>`:''}</div>${c.phone?'':'<p class="muted small" style="margin:6px 0 0">כדי שהווטסאפ ייפתח ישר אצל המתאמן, הוסיפו את הטלפון שלו בתיק המתאמן.</p>'}</div>`}
   <div class="spread"><span></span>${S.tpConfirmDel===c.id?`<span class="row small"><span class="muted">לבטל את הקישור? הדף יפסיק לעבוד, וגם מה שהמתאמן שלח יימחק.</span><button class="btn danger sm" data-act="tpDel" data-write>כן, ביטול</button><button class="btn ghost sm" data-act="tpDelNo">לא</button></span>`:`<button class="btn ghost sm" data-act="tpDelAsk" data-write>ביטול הקישור</button>`}</div>`;
   if(c.remote) return oldLayout;
-  const FQ=['','1','2','3','4','5','6','7'];
-  const homeCard=`<div class="card" id="homeEd"><h2 style="margin-top:0">🏠 תרגילים לבית / לחו"ל</h2><p class="muted small" style="margin-top:0">כותבים כל תרגיל: כמה סטים, חזרות או שניות, וכמה פעמים בשבוע. מצלמים סרטון ומסבירים בקול, והדגשים נכתבים לבד מתוך ההסבר. בסוף שולחים ל${esc(String(c.name).split(' ')[0])} בווטסאפ.</p>
-    ${H.map((x,i)=>{const hs=tpHomeStats(c)[x.n];return `<div class="tphome">${x.n?`<div class="small" style="margin-bottom:6px">${hs?`✓ עשה/תה <b>${hs.n} פעמים</b> בשבועיים · אחרון ${tpDay(hs.last)}${hs.pain!=null?` · <span style="${hs.pain>=4?'color:var(--bad);font-weight:700':''}">כאב ${hs.pain}/10</span>`:''}`:'<span class="muted">עוד לא דיווח/ה שעשה את זה</span>'}</div>`:''}<div class="form-grid">
-      <label class="f" style="grid-column:1/-1">תרגיל<input list="lib" data-th="${i}.n" value="${esc(x.n||'')}"></label>
-      <label class="f">סטים<input inputmode="numeric" data-th="${i}.sets" value="${esc(x.sets||'')}" dir="ltr"></label>
-      <label class="f">חזרות או שניות<input data-th="${i}.reps" value="${esc(x.reps||'')}" dir="ltr" placeholder="8-10"></label>
-      <label class="f">יחידה<select data-th="${i}.unit"><option value="bw" ${x.unit!=='sec'&&x.unit!=='kg'?'selected':''}>חזרות</option><option value="sec" ${x.unit==='sec'?'selected':''}>שניות</option><option value="kg" ${x.unit==='kg'?'selected':''}>חזרות עם משקל</option></select></label>
-      <label class="f">משקל (ק"ג)<input inputmode="decimal" data-th="${i}.kg" value="${esc(x.kg||'')}" dir="ltr" placeholder="לא חובה"></label>
-      <label class="f">כמה פעמים בשבוע<select data-th="${i}.fq">${FQ.map(v=>`<option value="${v}" ${String(x.fq||'')===v?'selected':''}>${v?(v==='7'?'כל יום':v==='1'?'פעם אחת':v+' פעמים'):'—'}</option>`).join('')}</select></label>
-      <label class="f" style="grid-column:1/-1">דגשים<textarea data-th="${i}.note" rows="3" placeholder="נכתב לבד מתוך ההסבר בסרטון, או כותבים כאן">${esc(x.note||'')}</textarea></label></div>
+  const SETS=[['1','סט 1'],['2','2 סטים'],['3','3 סטים'],['4','4 סטים']];
+  const REPS=[['5','5'],['8','8'],['10','10'],['12','12'],['15','15'],['20','20'],['10s','10 שנ׳'],['20s','20 שנ׳'],['30s','30 שנ׳'],['60s','דקה']];
+  const FQS=[['1','פעם בשבוע'],['2','פעמיים בשבוע'],['3','3 פעמים בשבוע'],['4','4 פעמים בשבוע'],['5','5 פעמים בשבוע'],['6','6 פעמים בשבוע'],['7','כל יום'],['d2','פעמיים ביום'],['d3','שלוש פעמים ביום']];
+  const chips=(i,f,L,cur)=>`<div class="chips sm hx-chips">${L.map(([v,t])=>`<button type="button" class="chip" data-act="tpHChip" data-i="${i}" data-f="${f}" data-v="${v}" aria-pressed="${String(cur)===v}" data-write>${t}</button>`).join('')}</div>`;
+  const repKey=x=>x.unit==='sec'?String(parseInt(x.reps,10)||'')+'s':String(x.reps||'');
+  const homeCard=`<div class="card hxcard" id="homeEd"><h2 style="margin-top:0">🏠 תרגילים לבית / לחו"ל</h2><p class="muted small" style="margin-top:0">כותבים את התרגיל, לוחצים כמה סטים, חזרות או זמן, וכמה פעמים לעשות בבית. מצלמים סרטון ומסבירים בקול, והתיאור נכתב לבד מתוך ההסבר. בסוף שולחים ל${esc(String(c.name).split(' ')[0])} בווטסאפ.</p>
+    ${H.map((x,i)=>{const hs=tpHomeStats(c)[x.n];return `<div class="hxslot"><div class="hxname">תרגיל ${i+1}${x.n&&hs?` <span class="small" style="font-weight:400">· ✓ עשה/תה <b>${hs.n} פעמים</b> בשבועיים${hs.pain!=null?` · <span style="${hs.pain>=4?'color:var(--bad);font-weight:700':''}">כאב ${hs.pain}/10</span>`:''}</span>`:''}</div>
+      <input class="hxin" list="lib" data-th="${i}.n" value="${esc(x.n||'')}" placeholder="שם התרגיל">
+      <div class="hxdl">סטים</div>${chips(i,'sets',SETS,x.sets)}
+      <div class="hxdl">חזרות או זמן</div>${chips(i,'reps',REPS,repKey(x))}
+      <div class="row small" style="gap:6px;margin:2px 0 6px"><span class="muted">אחר:</span><input data-th="${i}.reps" value="${esc(REPS.some(r=>r[0]===repKey(x))?'':(x.reps||''))}" dir="ltr" placeholder="8-12" style="width:90px"><span class="muted">משקל (לא חובה):</span><input inputmode="decimal" data-th="${i}.kg" value="${esc(x.kg||'')}" dir="ltr" placeholder='ק"ג' style="width:70px"></div>
+      <div class="hxdl">כמה פעמים</div>${chips(i,'fq',FQS,x.fq||'')}
+      <label class="hxdl" style="display:block;margin-top:8px">תיאור</label><textarea class="hxin" data-th="${i}.note" rows="3" placeholder="מנח התחלתי, התנועה, ומתי לשאוף ומתי לנשוף. נכתב לבד מתוך ההסבר בסרטון">${esc(x.note||'')}</textarea>
       <div class="hvst small" id="hvst_${i}"></div>
-      <div class="row">${x.m?`<span class="chip up">יש סרטון ✓</span>`:''}<button class="btn sm primary" data-act="tpHRec" data-i="${i}" data-write>🎥 ${x.m?'צילום מחדש':'צילום סרטון'}</button><button class="btn ghost sm" data-act="tpHVid" data-i="${i}" data-write>מהגלריה</button><button class="btn ghost sm" data-act="tpHDel" data-i="${i}" data-write>הסרת התרגיל</button></div></div>`}).join('')}
-    <div class="row" style="margin-top:10px"><button class="btn" data-act="tpHAdd" data-write>+ תרגיל</button>${H.length?`<button class="btn primary" data-act="tpHSave" data-write>שמירה ועדכון הדף</button>`:''}${H.some(x=>x.n)&&c.portalPub?`<a class="btn primary" data-own="1" style="background:#25D366;border-color:#25D366" href="${esc(tpWa(c,tpHomeMsg(c)))}" target="_blank" rel="noopener">📲 שליחה ל${esc(String(c.name).split(' ')[0])} בווטסאפ</a>`:''}<a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener">👀 איך זה נראה אצל המתאמן</a></div>${c.phone?'':'<p class="muted small" style="margin:6px 0 0">כדי שהווטסאפ ייפתח ישר אצל המתאמן, הוסיפו את הטלפון שלו בתיק המתאמן.</p>'}${gemKey()?'':(ADM()?`<p class="small" style="margin:8px 0 0">🎙️ כדי שהדגשים ייכתבו לבד מהסרטון: <button class="btn ghost sm" data-act="tpGemSet" data-write>חיבור ג׳מיני</button></p>`:'')}</div>`;
+      <div class="row" style="margin-top:6px">${x.m?`<span class="chip up">יש סרטון ✓</span>`:''}<button class="btn sm primary" data-act="tpHRec" data-i="${i}" data-write>🎥 ${x.m?'צלם מחדש':'צלם סרטון'}</button><button class="btn ghost sm" data-act="tpHVid" data-i="${i}" data-write>מהגלריה</button>${x.m?`<button class="btn ghost sm" data-act="tpHVidRm" data-i="${i}" data-write>הסר סרטון</button>`:''}</div>
+      <div style="margin-top:8px"><button class="btn ghost sm" data-act="tpHDel" data-i="${i}" data-write>🗑 מחק תרגיל ${i+1}</button></div></div>`}).join('')}
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="tpHAdd" data-write>+ תרגיל</button>${H.length?`<button class="btn primary" data-act="tpHSave" data-write>שמירה ועדכון הדף</button>`:''}${H.some(x=>x.n)&&c.portalPub?`<a class="btn primary" data-own="1" style="background:#25D366;border-color:#25D366" href="${esc(tpWa(c,tpHomeMsg(c)))}" target="_blank" rel="noopener">📲 שליחה ל${esc(String(c.name).split(' ')[0])} בווטסאפ</a>`:''}<a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener">👀 איך זה נראה אצל המתאמן</a></div>${c.phone?'':'<p class="muted small" style="margin:6px 0 0">כדי שהווטסאפ ייפתח ישר אצל המתאמן, הוסיפו את הטלפון שלו בתיק המתאמן.</p>'}${gemKey()?'':(ADM()?`<p class="small muted" style="margin:8px 0 0">🎙️ כדי שהתיאור ייכתב לבד מהסרטון, מחברים את ג׳מיני פעם אחת בדף הניהול.</p>`:'')}</div>`;
   const extra=`<details class="card"><summary style="cursor:pointer"><b>⚙️ קישור, הגדרות ומה שהמתאמן שלח</b></summary>${oldLayout.replace(tpChat(c,L),'').replace(/<div class="card"><h2>🏠 תרגילים לבית \/ לחו"ל<\/h2>[\s\S]*$/,'')}</details>`;
   return homeCard+tpChat(c,L)+extra+`<div class="spread"><span></span>${S.tpConfirmDel===c.id?`<span class="row small"><span class="muted">לבטל את הקישור? הדף יפסיק לעבוד, וגם מה שהמתאמן שלח יימחק.</span><button class="btn danger sm" data-act="tpDel" data-write>כן, ביטול</button><button class="btn ghost sm" data-act="tpDelNo">לא</button></span>`:`<button class="btn ghost sm" data-act="tpDelAsk" data-write>ביטול הקישור</button>`}</div>`;
 }
@@ -3648,7 +3660,7 @@ async function shrinkVideo(file,prog){try{
   await ended;on=false;g.drawImage(v,0,0,W,H);rec.stop();await stopped;URL.revokeObjectURL(url);
   const out=new Blob(ch,{type:mt.split(';')[0]});return out.size>200000&&out.size<file.size?new File([out],'video.'+(/mp4/.test(mt)?'mp4':'webm'),{type:out.type}):file}catch(e){return file}}
 function tpPickFile(cb){const i=document.createElement('input');i.type='file';i.accept='video/*,image/*';i.onchange=()=>{const f=i.files&&i.files[0];if(f)cb(f)};i.click()}
-function tpHRead(c){const H=clone(c.homeEx||[]);document.querySelectorAll('[data-th]').forEach(el=>{const [i,k]=el.dataset.th.split('.');if(H[+i])H[+i][k]=el.value.trim()});H.forEach(x=>{const l=libFind(x.n);x.unit=x.unit||(l?l[1]:'bw')});return H}
+function tpHRead(c){const H=clone(c.homeEx||[]);document.querySelectorAll('[data-th]').forEach(el=>{const [i,k]=el.dataset.th.split('.');if(!H[+i])return;const v=el.value.trim();if(k==='reps'&&!v)return;if(k==='reps'&&v!==H[+i].reps)H[+i].unit=/שנ|sec|s$/.test(v)?'sec':(H[+i].unit==='sec'?'bw':H[+i].unit);H[+i][k]=k==='reps'?v.replace(/\s*(שנ׳|שניות|sec|s)$/,''):v});H.forEach(x=>{if(x.kg&&x.unit!=='sec')x.unit='kg';else if(!x.kg&&x.unit==='kg')x.unit='bw'});H.forEach(x=>{const l=libFind(x.n);x.unit=x.unit||(l?l[1]:'bw')});return H}
 /* ===== ג׳מיני: תמלול ההסבר בסרטון לדגשים (המפתח נשמר בהגדרות הסטודיו, לכל הצוות) ===== */
 function gemKey(){return String((S.meta&&S.meta.gemKey)||((S.aiCfg||{}).key)||'').trim()}
 const GEM_PROMPT='זו הקלטה של מאמן כושר שמסביר תרגיל לבית למתאמן מבוגר (גיל 60 ומעלה). כתוב בעברית את הדגשים של התרגיל רק לפי מה שנאמר בהקלטה, בלי להמציא. סדר: מנח התחלתי, ציוד (אם נאמר), התנועה, נשימה (אם נאמרה), דגשים. משפטים קצרים ופשוטים בגוף ראשון רבים ("עומדים", "מורידים"), שורה לכל נקודה, בלי כותרות ובלי כוכביות. אם לא נאמר שום הסבר על התרגיל, החזר רק את המילה: ריק';
@@ -3754,7 +3766,9 @@ async function tpAct(name,el){
   case 'tpImport': {const o=(S.tpReps[c.id]||[]).find(x=>x.r===el.dataset.r); if(!o) return; if(await tpImportLog(c,o)) toast('נוסף להיסטוריה ✓ (אימון עצמאי)'); break;}
   case 'tpHRec': {const i=+el.dataset.i;if(!navigator.mediaDevices||!window.MediaRecorder){toast('המכשיר לא תומך בצילום מתוך האפליקציה. משתמשים ב"מהגלריה"');break}const H=tpHRead(c);await updClient(c.id,{homeEx:H});c.homeEx=H;const f=await recWithDelay();if(f)await homeVideo(clientById(c.id)||c,i,f,true);break;}
   case 'tpHVid': {const i=+el.dataset.i;const H=tpHRead(c);await updClient(c.id,{homeEx:H});c.homeEx=H;tpPickFile(f=>homeVideo(clientById(c.id)||c,i,f,false));break;}
-  case 'tpGemSet': {const k=(prompt('מדביקים כאן את מפתח ה-API של ג׳מיני (מתחיל ב-AIza). הוא יישמר בהגדרות הסטודיו וישמש את כל הצוות לתמלול:')||'').trim();if(!k)break;if(!/^AIza/.test(k)){toast('זה לא נראה כמו מפתח של ג׳מיני');break}try{const ok=await saveDoc('settings/meta',{...(S.meta||{}),gemKey:k});if(ok){S.meta={...(S.meta||{}),gemKey:k};localStorage.removeItem('rs_gem_models');toast('ג׳מיני מחובר ✓')}else toast('השמירה נכשלה')}catch(e){toast('השמירה נכשלה')}render();break;}
+  case 'tpGemEdit': S.gemEdit=!S.gemEdit;render();break;
+  case 'tpGemSave': {if(!ADM())break;const k=(($('#gemKeyIn')||{}).value||'').trim();if(!/^AIza[\w-]{30,}$/.test(k)){toast('זה לא נראה כמו מפתח של ג׳מיני (מתחיל ב-AIza)');break}const ok=await saveDoc('settings/meta',{...(S.meta||{}),gemKey:k});if(ok){S.meta={...(S.meta||{}),gemKey:k};S.gemEdit=false;try{localStorage.removeItem('rs_gem_models')}catch(e){}toast('ג׳מיני מחובר ✓')}else toast('השמירה נכשלה');render();break;}
+  case 'tpGemTest': {const o=$('#gemTestOut');if(o)o.textContent='בודק…';try{const L=await gemModels(gemKey());const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+L[0]+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':gemKey()},body:JSON.stringify({contents:[{parts:[{text:'ענה במילה אחת: תקין'}]}]})});const j=await r.json().catch(()=>({}));if(o)o.textContent=r.ok?'✅ החיבור תקין ('+L[0]+')':'⚠️ '+r.status+' '+String((j.error&&j.error.message)||'').slice(0,140)}catch(e){if(o)o.textContent='⚠️ אין חיבור'}break;}
   case 'tpVid': tpPickFile(async f=>{
     if(f.size>300*1048576){toast('הקובץ גדול מדי (עד 300MB)');return}
     if(/^video/.test(f.type)&&f.size>12*1048576){toast('מכווץ את הסרטון… 0% (לא לסגור את המסך)');f=await shrinkVideo(f,p=>toast('מכווץ את הסרטון… '+Math.round(p*100)+'% (לא לסגור את המסך)'))}
@@ -3765,6 +3779,10 @@ async function tpAct(name,el){
       await tpPublish(c.id,true); toast('הסרטון עלה לדף של המתאמן ✓'); render();
     }catch(e){toast('ההעלאה נכשלה. בדקו אינטרנט ונסו שוב')}}); break;
   case 'tpVidDel': {const V={...(c.exVideos||{})};delete V[el.dataset.ex];await updClient(c.id,{exVideos:V});c.exVideos=V;tpPublish(c.id,true);render();break;}
+  case 'tpHChip': {const i=+el.dataset.i,f=el.dataset.f,v=el.dataset.v;const H=tpHRead(c);if(!H[i])break;
+    if(f==='reps'){if(/s$/.test(v)){H[i].reps=String(parseInt(v,10));H[i].unit='sec'}else{H[i].reps=v;H[i].unit=H[i].kg?'kg':'bw'}}else H[i][f]=String(H[i][f])===v?'':v;
+    await updClient(c.id,{homeEx:H});c.homeEx=H;render();break;}
+  case 'tpHVidRm': {const H=tpHRead(c);if(H[+el.dataset.i]){delete H[+el.dataset.i].m;await updClient(c.id,{homeEx:H});c.homeEx=H;tpPublish(c.id,true);render()}break;}
   case 'tpHAdd': {const H=tpHRead(c);H.push({n:'',sets:'2',reps:'8-10',kg:'',note:'',unit:'bw'});await updClient(c.id,{homeEx:H});c.homeEx=H;render();setTimeout(()=>{const i=document.querySelector(`[data-th="${H.length-1}.n"]`);if(i){i.scrollIntoView({block:'center'});i.focus()}},200);break;}
   case 'tpHDel': {const H=tpHRead(c);H.splice(+el.dataset.i,1);await updClient(c.id,{homeEx:H});c.homeEx=H;tpPublish(c.id,true);break;}
   case 'tpRemote': {const v=!c.remote;await updClient(c.id,{remote:v});c.remote=v;await tpPublish(c.id);break;}

@@ -272,7 +272,7 @@ function dose(x){var p=[];if(x.sets)p.push(+x.sets===1?'סט אחד':ltr(x.sets)
 function exCard(x,key,i,logging,si){
   var h='<div class="card ex"><div class="t">'+(x.ss?'<span class="ssl">'+esc(x.ss)+'</span>':'<span class="num">'+(i+1)+'</span>')+'<span>'+esc(x.n)+'</span></div>';
   var d=dose(x);if(d)h+='<div class="dose">'+d+'</div>';
-  if(x.fq)h+='<div class="freq">📅 '+(x.fq==='7'?'כל יום':x.fq==='1'?'פעם בשבוע':esc(x.fq)+' פעמים בשבוע')+'</div>';
+  if(x.fq)h+='<div class="freq">📅 '+({'1':'פעם בשבוע','2':'פעמיים בשבוע','7':'כל יום','d1':'פעם ביום','d2':'פעמיים ביום','d3':'שלוש פעמים ביום'}[x.fq]||esc(x.fq)+' פעמים בשבוע')+'</div>';
   if(x.tempo)h+='<div class="freq">קצב: '+ltr(x.tempo)+'</div>';
   if(x.note)h+='<div class="note">'+(key[0]==='h'?'<b>דגשים:</b><br>':'')+esc(x.note).replace(/\n/g,'<br>')+'</div>';
   if(x.m)h+='<div class="media" id="md_'+key+'"><button class="play" data-play="'+key+'">▶ לראות איך עושים</button></div>';
