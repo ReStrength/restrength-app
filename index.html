@@ -2090,14 +2090,14 @@ async function abLoad(force){
     /* Try Firestore first (clients/arbox_0 \u2014 written by Make without auth) */
     const snap=await S.db.doc('clients/arbox_0').get();
     if(snap.exists){const fd=snap.data();
-      AB.book=null;if(fd.book){try{const tx=String(fd.book);AB.book=tx.split('\u00b6').map(r=>r.split('\u00a6')).filter(a=>a.length>=5&&a[0]).map(a=>({d:a[0],t:a[1],n:a[2],c:a[3],w:a[4],g:a[5]||'',p:a[6]||''}));AB.bookT=fd.t||0}catch(e){}}
+      AB.book=null;if(fd.book){try{const tx=String(fd.book);AB.book=tx.split('\u00b6').map(r=>r.split('\u00a6')).filter(a=>a.length>=5&&a[0]).map(a=>({d:a[0],t:a[1],n:a[2],c:a[3],w:a[4],g:a[5]||'',p:a[6]||'',u:a[7]||''}));AB.bookT=fd.t||0}catch(e){}}
       AB.list=[];AB.sched=[];AB.ok=true;AB.err='';
     } else {
       /* Fallback: try encrypted PHP feed (legacy) */
       try{const k=await abKey();const r=await fetch(ABURL+'studio/feed',{cache:'no-store'});const j=await r.json();
         const L=await Promise.all(Object.values(j.appts||{}).map(e=>abOpen(k,e).catch(()=>null)));AB.list=L.filter(Boolean);
         AB.sched=[];if(j.sched){try{const x=await abOpen(k,j.sched);AB.sched=Array.isArray(x)?x:[]}catch(e){}}
-        AB.book=null;if(j.book){try{const tx=await abOpenT(k,j.book);AB.book=tx.split('\u00b6').map(r=>r.split('\u00a6')).filter(a=>a.length>=5&&a[0]).map(a=>({d:a[0],t:a[1],n:a[2],c:a[3],w:a[4],g:a[5]||'',p:a[6]||''}));AB.bookT=j.book.t}catch(e){}}
+        AB.book=null;if(j.book){try{const tx=await abOpenT(k,j.book);AB.book=tx.split('\u00b6').map(r=>r.split('\u00a6')).filter(a=>a.length>=5&&a[0]).map(a=>({d:a[0],t:a[1],n:a[2],c:a[3],w:a[4],g:a[5]||'',p:a[6]||'',u:a[7]||''}));AB.bookT=j.book.t}catch(e){}}
         AB.ok=true;if(AB.err!=='keyclash')AB.err=''}catch(e2){AB.err=String(e2&&e2.message||e2)}
     }
   }catch(e){AB.err=String(e&&e.message||e)}
@@ -2137,8 +2137,11 @@ const ABD_HOOK='https://hook.eu1.make.com/qyku7c9nra7x7w81gi297w2sivi381zs';
 async function abDetails(c,ph){if(c.arboxDetAt&&Date.now()-c.arboxDetAt<30*864e5)return;try{const r=await fetch(ABD_HOOK,{method:'POST',body:new URLSearchParams({phone:ph})});const j=await r.json();const P={arboxDetAt:Date.now()};if(j.found==='1'){const dec=x=>{try{return decodeURIComponent(x||'').trim()}catch(e){return String(x||'').trim()}};const bd=dec(j.birthday);if(/^(19[2-9]\d|200\d)-\d{2}-\d{2}/.test(bd)){if(!c.birthDate)P.birthDate=bd.slice(0,10);if(!c.birthYear)P.birthYear=+bd.slice(0,4)}const g=dec(j.gender);if(!c.sex&&/^(male|female)$/.test(g))P.sex=g==='female'?'F':'M';[['email','email'],['address','address'],['phone2','phone2'],['height','height'],['weight','weight'],['leadSource','source']].forEach(([f,k])=>{const v=dec(j[k]);if(!c[f]&&v&&v!=='0'&&(f!=='email'||/@/.test(v)))P[f]=v})}if(await updClient(c.id,P))Object.assign(c,P)}catch(e){}}
 async function abNotesSync(c,force){if(!c||!S.db)return false;let ph=abPhone(c.phone);
   if(!ph&&AB.book){const r=AB.book.find(o=>o.p&&abClient(o.n)===c);if(r){ph=abPhone(r.p);if(ph){c.phone=ph;await updClient(c.id,{phone:ph})}}}
-  if(!ph)return false;if(!force&&(ABN.t[c.id]&&Date.now()-ABN.t[c.id]<6*3600e3))return false;ABN.t[c.id]=Date.now();abDetails(c,ph);
-  try{const r=await fetch(ABN_HOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:ph})});if(!r.ok)return false;const j=await r.json();
+  /* גיבוי: טלפון חסר או שגוי בארבוקס → זיהוי לפי השם המלא בלו״ז, ושליפה לפי מזהה ארבוקס */
+  let uid=c.arboxId?String(c.arboxId):'';
+  if(!ph&&!uid&&AB.book){const r=AB.book.find(o=>o.u&&abClient(o.n)===c);if(r){uid=String(r.u);await updClient(c.id,{arboxId:uid})}}
+  if(!ph&&!uid)return false;if(!force&&(ABN.t[c.id]&&Date.now()-ABN.t[c.id]<6*3600e3))return false;ABN.t[c.id]=Date.now();if(ph)abDetails(c,ph);
+  try{const r=await fetch(ABN_HOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ph?{phone:ph}:{user_id:uid})});if(!r.ok)return false;const j=await r.json();
     let raw='';try{raw=decodeURIComponent(String(j.notes||''))}catch(e){raw=String(j.notes||'')}raw=raw.trim();
     let iDoc='';try{iDoc=decodeURIComponent(String(j.introDoc||''))}catch(e){iDoc=String(j.introDoc||'')}iDoc=iDoc.trim();
     const changed=raw&&raw!==c.arboxNotesRaw||iDoc&&iDoc!==c.introDocRaw;if(!changed)return false;
