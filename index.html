@@ -361,6 +361,8 @@ td.res input.si{-moz-appearance:textfield;padding-right:24px!important}td.res in
 .report h1{margin:0}
 .report .stats{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0}
 .report .stat{flex:1 1 150px;background:#faf6f5;border-radius:12px;padding:14px;text-align:center}
+.pg-hero .stats{display:flex;gap:12px;flex-wrap:wrap}.pg-hero .stat{flex:1 1 140px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));border-radius:12px;padding:12px;text-align:center;font-size:15px}.pg-hero .stat b{display:block;font-size:30px;line-height:1.15;color:var(--accent-text)}
+.pg-goals{border-inline-start:5px solid #2E7D32;font-size:17px;line-height:1.6}
 .report .stat b{display:block;font-size:30px;color:var(--accent)}
 .report table{width:100%;border-collapse:collapse;margin-top:8px}
 .report td,.report th{padding:9px 8px;border-bottom:1px solid #eee;text-align:start}
@@ -2220,7 +2222,7 @@ function vClient(){
     <div class="row" style="margin-top:8px">${(c.goals||[]).map(g=>`<span class="chip acc">${esc(GOALS[g]||g)}</span>`).join('')}${(c.status&&c.status!=='active')?`<span class="chip warn">${c.status==='paused'?'בהקפאה':'בארכיון'}</span>`:''}</div></div>
 </div>`;
   const safety=(c.limits?`<div class="safety"><b>⚠ מגבלות והתוויות נגד:</b><span>${esc(c.limits)}</span></div>`:'')+(c.medHistory||c.conditions?`<div class="safety med"><b>🩺 היסטוריה רפואית:</b><span>${esc(c.medHistory||c.conditions)}</span></div>`:'');
-  const main=[['session','תוכנית אימונים'],['profile','תיק מתאמן'],['prev','היסטוריית אימונים']], more=[['progress','גרפי התקדמות'],['assess','מבדקים']];
+  const main=[['session','תוכנית אימונים'],['profile','תיק מתאמן'],['prev','היסטוריית אימונים']], more=[['progress','📈 גרף התקדמות'],['assess','מבדקים']];
   const chatTab=c.remote?`<button class="tab" role="tab" aria-selected="${S.tab==='portal'}" data-act="tpGoHome">💬 צ'אט ודיווחים${S.tpNew[c.id]&&tpMine(c)?` <span class="tpbadge">${S.tpNew[c.id]}</span>`:''}</button>`:'';
   const moreBadge=S.tpNew[c.id]&&tpMine(c)?` <span class="tpbadge">${S.tpNew[c.id]}</span>`:'';
   const open=S.moreOpen||more.some(t=>t[0]===S.tab)||S.tab==='portal';
@@ -2229,7 +2231,7 @@ function vClient(){
   if(S.P&&S.P.edit&&S.tab==='session'){const ls={};S.P.sessions.forEach(x=>{const l=String(x.label);if(!ls[l]||x.status==='planned'||(ls[l].status!=='planned'&&(x.date||'')>(ls[l].date||'')))ls[l]=x});const lb=Object.keys(ls).sort();
     if(lb.length<2) addDayHtml=S.P.addOpen?`<span class="row small np-menu"><span class="muted">אימון נוסף בשבוע:</span><button class="btn sm" data-act="addDay" data-mode="ss" data-write>ריק – סופר סטים</button><button class="btn sm" data-act="addDay" data-mode="single" data-write>ריק – סטים רגילים</button>${lb.map(l=>`<button class="btn sm" data-act="addDay" data-src="${ls[l].id}" data-write>העתקה מאימון ${esc(l)}</button>`).join('')}<button class="btn ghost sm" data-act="askAdd">ביטול</button></span>`:`<button class="btn sm np-btn" data-act="askAdd" data-write>+ אימון נוסף בשבוע</button>`;}
   const np=S.P&&S.P.edit&&S.tab==='session'?(S.P.newProg?`<span class="row small np-menu"><span class="muted">תוכנית חדשה:</span><button class="btn sm" data-act="newProgram" data-mode="ss" data-write>חדשה – סופר סטים</button><button class="btn sm" data-act="newProgram" data-mode="single" data-write>חדשה – סטים רגילים</button><button class="btn sm" data-act="newProgram" data-mode="copy" data-write>העתקת התרגילים הנוכחיים</button>${allTemplates().map(t=>`<button class="btn sm" data-act="newProgram" data-tpl="${t.id}" data-write>תבנית: ${esc(t.name)}</button>`).join('')}<button class="btn ghost sm" data-act="cancelNewProg">ביטול</button></span>`:`<button class="btn sm np-btn" data-act="askNewProg" data-write>+ תוכנית אימונים חדשה</button>${S.user&&S.user.role==='admin'?`<button class="btn sm ghost" data-act="delAllProg" style="color:#c62828;font-weight:800" data-write>${delArmed('all:'+S.P.clientId)?'⚠️ המתאמן וכל האימונים שלו יימחקו לצמיתות – לחצו שוב':'🗑️ מחיקת המתאמן וכל התוכנית'}</button>`:''}${S.user&&S.user.role==='admin'&&S.P.edit&&!S.P.edit.local&&S.P.edit.doc.status!=='done'?`<button class="btn sm ghost" data-act="delPlan" style="color:var(--bad,#c62828)" data-write>${delLabel(S.P.edit.id)}</button>`:''}`):'';
-  const tabHtml=`<div class="tabs" role="tablist">${main.map(tb).join('')}${chatTab}<button class="tab folder" aria-expanded="${open}" data-act="toggleMore">📁 עוד ${open?'▴':'▾'}${open?'':moreBadge}</button>${open?`<span class="morebox">${more.map(tb).join('')}<button class="tab" data-act="openReport">📄 דוח התקדמות</button>${c.remote?'':`<button class="tab" data-act="tpGoHome" aria-selected="${S.tab==='portal'}">🏠 תרגילים למתאמן לבית${S.tpNew[c.id]&&tpMine(c)?` <span class="tpbadge">${S.tpNew[c.id]}</span>`:''}</button>`}${c.remote||(c.handoff&&c.handoff.text)?'':`<button class="tab" data-act="noteEdit" data-write>📝 הוספת הערה למאמן המחליף</button>`}</span>`:''}</div>`;
+  const tabHtml=`<div class="tabs" role="tablist">${main.map(tb).join('')}${chatTab}<button class="tab folder" aria-expanded="${open}" data-act="toggleMore">📁 עוד ${open?'▴':'▾'}${open?'':moreBadge}</button>${open?`<span class="morebox">${c.remote?'':`<button class="tab" data-act="tpGoHome" aria-selected="${S.tab==='portal'}">🏠 תרגילים לבית למתאמן${S.tpNew[c.id]&&tpMine(c)?` <span class="tpbadge">${S.tpNew[c.id]}</span>`:''}</button>`}${more.map(tb).join('')}${c.remote||(c.handoff&&c.handoff.text)?'':`<button class="tab" data-act="noteEdit" data-write>📝 הוספת הערה למאמן המחליף</button>`}</span>`:''}</div>`;
   const chipsL=(periodicDue(c)?`<span class="chip warn">📋 הגיע הזמן למבדק תקופתי</span>`:'')+(!(c.goalsShort||c.goalText||c.goalsLong)?`<button type="button" class="chip info" style="cursor:pointer;border:0;font:inherit" data-act="goalSug" title="הצעה למטרות לפי התוכנית והגיל">🎯 עוד לא כתובות מטרות ל${esc(String(c.name).split(' ')[0])} ←</button>`:'');
   const hl=(chipsL||addDayHtml||np)?`<div class="hline"><span class="row">${chipsL}</span><span class="tabs-side">${addDayHtml}${np}</span></div>${S.goalSug===c.id&&!(c.goalsShort||c.goalText||c.goalsLong)?goalSugHtml(c):''}`:'';
   const body=S.tab==='portal'?tPortal(c):S.tab==='session'?tSession(c):(S.tab==='prev'||S.tab==='history')?tPrev(c):S.tab==='progress'?tProgress(c):S.tab==='assess'?tAssess(c):tProfile(c);
@@ -2655,7 +2657,7 @@ function vReport(c){
   const top=rows[0];
   const chart=top?lineChart(exHistory(S.P,top.n).map(p=>({x:p.date,y:p.best})),{unit:top.unit==='ק״ג'?'kg':''}):'';
   return `<div class="rbar"><button class="btn primary" data-act="printReport">🖨 הדפסה / שמירה כ־PDF</button><button class="btn ghost" data-act="closeReport">→ חזרה לתיק</button></div>
-  <div class="report"><div class="rhead"><div><div class="eyebrow">דוח התקדמות · ${new Date().toLocaleDateString('he-IL')}</div><h1>${esc(c.name)}</h1><div class="muted">מתאמן/ת בכוח מחודש מאז ${fmt(first)}</div></div>${logo?`<img src="${logo}" alt="כוח מחודש">`:''}</div>
+  <div class="report"><div class="rhead"><div><div class="eyebrow">גרף התקדמות · ${new Date().toLocaleDateString('he-IL')}</div><h1>${esc(c.name)}</h1><div class="muted">מתאמן/ת בכוח מחודש מאז ${fmt(first)}</div></div>${logo?`<img src="${logo}" alt="כוח מחודש">`:''}</div>
   <div class="stats"><div class="stat"><b>${done.length}</b>אימונים</div><div class="stat"><b>${rows.filter(r=>r.ch>0).length}</b>תרגילים עם שיפור</div>${top&&top.ch>0?`<div class="stat"><b>+${top.ch}%</b>${esc(dn(top.n))}</div>`:''}</div>
   ${chart?`<h3>${esc(dn(top.n))} – לאורך הזמן</h3>${chart}`:''}
   ${rows.length?`<h3>מה השתפר</h3><table><thead><tr><th>תרגיל</th><th>בהתחלה</th><th>היום</th><th>שינוי</th></tr></thead><tbody>${rows.slice(0,10).map(r=>`<tr><td>${esc(dn(r.n))}</td><td>${r.f} ${r.unit}</td><td><b>${r.l} ${r.unit}</b></td><td class="${r.ch>0?'up':''}">${r.ch>0?'+':''}${r.ch}%</td></tr>`).join('')}</tbody></table>`:'<p class="muted">אחרי כמה אימונים יופיעו כאן נתוני ההתקדמות.</p>'}
@@ -2696,21 +2698,30 @@ function tHistory(c){
    </tbody></table></div></div>`).join('')}</div>`+archiveHtml(S.P);
 }
 
-/* ----- progress ----- */
+/* ----- progress: גרף התקדמות (גרפים + דוח בדף אחד, ברור למתאמן ולמאמן) ----- */
 function tProgress(c){
   const done=doneSessions(S.P);
   const names=[...new Set(done.slice().reverse().flatMap(d=>(d.exercises||[]).filter(e=>exStats(e).done.length).map(e=>e.name)))];
-  if(!names.length) return `<div class="card empty"><strong>אין עדיין נתוני התקדמות</strong><span>הגרפים נבנים אוטומטית מהתוצאות שמזינים באימונים.</span></div>`;
-  if(!names.includes(S.progEx)) S.progEx=names[0];
-  const h=exHistory(S.P,S.progEx); const unit=h.length?h[h.length-1].unit:'kg';
-  const bestLbl=unit==='kg'?'משקל עבודה מקסימלי (ק"ג)':unit==='sec'?'זמן מקסימלי (שנ׳)':'מקסימום חזרות בסט';
-  const volLbl=unit==='kg'?'נפח אימון (ק"ג × חזרות)':'סך חזרות / שניות';
-  const summary=names.map(n=>{const x=exHistory(S.P,n);const f=x[0],l=x[x.length-1];const ch=f.best?Math.round((l.best-f.best)/f.best*100):0;
-    return `<tr class="clickrow" tabindex="0" data-prog="${esc(n)}"><td><b>${esc(n)}</b></td><td>${x.length}</td><td>${f.best}${l.unit==='kg'?' ק"ג':''}</td><td>${l.best}${l.unit==='kg'?' ק"ג':''}</td><td class="${ch>0?'delta-up':ch<0?'delta-down':''}" dir="ltr" style="text-align:right">${ch>0?'+':''}${ch}%</td></tr>`}).join('');
-  return `<div class="labels">${names.map(n=>`<button class="chip" aria-pressed="${n===S.progEx}" data-prog="${esc(n)}">${esc(n)}</button>`).join('')}</div>
-   <div class="grid2"><div class="card"><h3>${bestLbl}</h3>${lineChart(h.map(p=>({x:p.date,y:p.best})),{unit:unit==='kg'?'kg':''})}</div>
-   <div class="card"><h3>${volLbl}</h3>${lineChart(h.map(p=>({x:p.date,y:p.vol})),{color:'var(--chart2)'})}</div></div>
-   <div class="card"><h2>סיכום לפי תרגיל</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>תרגיל</th><th>אימונים</th><th>התחלה</th><th>עכשיו</th><th>שינוי</th></tr></thead><tbody>${summary}</tbody></table></div></div>`;
+  const first=done.length?done[done.length-1].date:c.startDate;const fn=esc(String(c.name).split(' ')[0]);
+  const goals=(c.goalsShort||c.goalText||c.goalsLong||c.goalStart)?`<div class="card pg-goals"><h3 style="margin:0 0 6px">🎯 המטרות של ${fn}</h3>${(c.goalsShort||c.goalText)?`<div><b>מטרות קרובות:</b> ${esc(c.goalsShort||c.goalText)}</div>`:''}${c.goalsLong?`<div><b>מטרת על:</b> ${esc(c.goalsLong)}</div>`:''}${c.goalStart?`<div class="muted"><b>נקודת פתיחה:</b> ${esc(c.goalStart)}</div>`:''}</div>`:'';
+  if(!names.length) return goals+`<div class="card empty"><strong>אין עדיין נתוני התקדמות</strong><span>הגרף נבנה לבד מהתוצאות שמזינים באימונים. אחרי שני אימונים באותו תרגיל רואים כאן את השינוי.</span></div>`;
+  const U=u=>u==='kg'?'ק״ג':u==='sec'?'שניות':'חזרות';
+  const rows=names.map(n=>{const x=exHistory(S.P,n);const f=x[0],l=x[x.length-1];const ch=f.best?Math.round((l.best-f.best)/f.best*100):0;return {n,f:f.best,l:l.best,u:l.unit,ch,cnt:x.length}});
+  const imp=rows.filter(r=>r.cnt>=2&&r.ch>0).sort((a,b)=>b.ch-a.ch);
+  if(!names.includes(S.progEx)) S.progEx=(imp[0]&&imp[0].n)||names[0];
+  const h=exHistory(S.P,S.progEx); const unit=h.length?h[h.length-1].unit:'kg';const fH=h[0],lH=h[h.length-1];
+  const chg=fH&&fH.best?Math.round((lH.best-fH.best)/fH.best*100):0;
+  const headline=h.length>=2?(lH.best>fH.best?`${esc(dn(S.progEx))}: מ-<b>${fH.best}</b> ל-<b>${lH.best}</b> ${U(unit)} <span class="delta-up">(+${chg}%)</span> 💪`:lH.best<fH.best?`${esc(dn(S.progEx))}: מ-<b>${fH.best}</b> ל-<b>${lH.best}</b> ${U(unit)}`:`${esc(dn(S.progEx))}: יציב על <b>${lH.best}</b> ${U(unit)}`):`${esc(dn(S.progEx))}: אימון ראשון, <b>${lH.best}</b> ${U(unit)}`;
+  const bestLbl=unit==='kg'?'משקל העבודה הכי גבוה בכל אימון (ק״ג)':unit==='sec'?'הזמן הכי ארוך בכל אימון (שניות)':'הכי הרבה חזרות בסט, בכל אימון';
+  const tbl=rows.filter(r=>r.cnt>=2).sort((a,b)=>b.ch-a.ch).map(r=>`<tr class="clickrow" tabindex="0" data-prog="${esc(r.n)}"><td><b>${esc(dn(r.n))}</b></td><td>${r.f} ${U(r.u)}</td><td><b>${r.l} ${U(r.u)}</b></td><td class="${r.ch>0?'delta-up':r.ch<0?'delta-down':''}" dir="ltr" style="text-align:right">${r.ch>0?'▲ +':r.ch<0?'▼ ':''}${r.ch}%</td></tr>`).join('');
+  return `<div class="card pg-hero"><div class="spread"><div><div class="eyebrow">גרף התקדמות · ${new Date().toLocaleDateString('he-IL')}</div><h2 style="margin:2px 0">${esc(c.name)}</h2><div class="muted">מתאמן/ת בכוח מחודש מאז ${fmt(first)}</div></div><button class="btn" data-act="openReport">🖨 הדפסה / PDF למתאמן</button></div>
+   <div class="stats" style="margin-top:10px"><div class="stat"><b>${done.length}</b>אימונים</div><div class="stat"><b>${imp.length}</b>תרגילים שהשתפרו</div>${imp[0]?`<div class="stat"><b>+${imp[0].ch}%</b>${esc(dn(imp[0].n))}</div>`:''}</div></div>
+   ${goals}
+   <div class="card"><h3 style="margin:0 0 4px">📈 ${headline}</h3><p class="muted small" style="margin:0 0 8px">בוחרים תרגיל כדי לראות את הקו שלו. כל נקודה היא אימון אחד.</p>
+   <div class="labels">${names.map(n=>`<button class="chip" aria-pressed="${n===S.progEx}" data-prog="${esc(n)}">${esc(dn(n))}</button>`).join('')}</div>
+   <div class="muted small" style="margin-top:8px">${bestLbl}</div>${lineChart(h.map(p=>({x:p.date,y:p.best})),{unit:unit==='kg'?'kg':''})}
+   <details style="margin-top:8px"><summary class="muted small" style="cursor:pointer">למאמן: נפח האימון בתרגיל הזה</summary><div class="muted small">${unit==='kg'?'ק״ג × חזרות בכל האימון':'סך החזרות / השניות בכל האימון'}</div>${lineChart(h.map(p=>({x:p.date,y:p.vol})),{color:'var(--chart2)'})}</details></div>
+   ${tbl?`<div class="card"><h3 style="margin:0 0 6px">מה השתפר מההתחלה ועד היום</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>תרגיל</th><th>בהתחלה</th><th>היום</th><th>שינוי</th></tr></thead><tbody>${tbl}</tbody></table></div><p class="muted small" style="margin:6px 0 0">לחיצה על תרגיל מציגה את הגרף שלו למעלה.</p></div>`:''}`;
 }
 
 /* ----- assessments ----- */
@@ -3408,7 +3419,7 @@ S.tpReps={}; S.tpNew={}; S.tpBusy={}; S.tpUrls={};
 const tpCx={};
 async function tpCtx(c){if(!c||!c.portal)return null;const p=c.portal;if(tpCx[p.s])return tpCx[p.s];const raw=PC.unb64u(p.k);const o={s:p.s,k:await PC.key(raw),w:await PC.wOf(raw)};tpCx[p.s]=o;return o}
 function tpWa(c,txt){let p=String(c.phone||'').replace(/[^\d]/g,'');if(p.startsWith('0'))p='972'+p.slice(1);return 'https://wa.me/'+(p.length>=11?p:'')+'?text='+encodeURIComponent(txt)}
-function tpHomeMsg(c){const H=(c.homeEx||[]).filter(x=>x.n);const f=String(c.name).split(' ')[0];return `שלום ${f}, הכנתי לך תרגילים לבית`+(H.some(x=>x.m)?' עם סרטון שלי':'')+':\n'+H.map((x,i)=>`${i+1}. ${x.n}`+(x.sets||x.reps?` – ${x.sets?x.sets+' סטים':''}${x.sets&&x.reps?' × ':''}${x.reps?x.reps+' חזרות':''}`:'')+(x.note?` (${x.note})`:'')).join('\n')+`\n\nהכל נמצא בדף האישי שלך${H.some(x=>x.m)?', כולל הסרטונים':''}:\n${tpLink(c)}`}
+function tpHomeMsg(c){const H=(c.homeEx||[]).filter(x=>x.n);const f=String(c.name).split(' ')[0];return `שלום ${f}, הכנתי לך תרגילים לבית`+(H.some(x=>x.m)?' עם סרטון שלי':'')+':\n'+H.map((x,i)=>`${i+1}. ${x.n}`+(x.sets||x.reps?` – ${x.sets?x.sets+' סטים':''}${x.sets&&x.reps?' × ':''}${x.reps?x.reps+(x.unit==='sec'?' שניות':' חזרות'):''}`:'')+(x.fq?` · ${x.fq==='7'?'כל יום':x.fq==='1'?'פעם בשבוע':x.fq+' פעמים בשבוע'}`:'')).join('\n')+`\n\nהכל נמצא בדף האישי שלך${H.some(x=>x.m)?', כולל הסרטונים':''}:\n${tpLink(c)}`}
 function tpOwner(c){return c.portalOwner||c.coachId||''}
 function tpMine(c){return !!(S.meId&&tpOwner(c)===S.meId)}
 function tpLink(c){return TPAGE+'#'+c.portal.s+'.'+c.portal.k}
@@ -3430,8 +3441,8 @@ async function tpBuild(c){
   const lastOf=name=>{for(const d of done){const e=(d.exercises||[]).find(x=>x.name===name);if(e){const ss=(e.sets||[]).filter(s=>num(s.reps)!=null);if(ss.length)return fmt(d.date)+' · '+ss.map(s=>(unitOf(e)==='kg'&&num(s.kg)?s.kg+'×':'')+s.reps).join(', ')}}return ''};
   const next=planned.map(s=>({label:String(s.label||''),warmup:s.warmup||'',ex:(s.exercises||[]).filter(e=>e.name).map(e=>{const u=unitOf(e),tp=String(e.tempo||'').trim(),heb=/[א-ת]/.test(tp);
     return {n:e.name,ss:e.ss||'',unit:u,sets:String(e.targetSets||''),reps:tpReps2(e),kg:u==='kg'&&num(e.targetKg)?String(e.targetKg):'',tempo:heb?'':tp,note:heb?tp:'',m:V[e.name]||null,last:lastOf(e.name)}})}));
-  const home=(c.homeEx||[]).filter(x=>x.n).map(x=>({n:x.n,unit:x.unit||'bw',sets:x.sets||'',reps:x.reps||'',kg:x.kg||'',note:x.note||'',m:x.m||null}));
-  return {v:1,name:c.name,first:String(c.name||'').split(' ')[0],coach:coachName(c.coachId)!=='—'?coachName(c.coachId):'',next,home,acks:A,exr:c.portalExr||{},msgs:(c.portalMsgs||[]).slice(-80),remote:!!c.remote,seed:c.remote&&c.remoteSeed?rtSeedOut(c):null,u:Date.now()};
+  const home=(c.homeEx||[]).filter(x=>x.n).map(x=>({n:x.n,unit:x.unit||'bw',sets:x.sets||'',reps:x.reps||'',kg:x.kg||'',fq:x.fq||'',note:x.note||'',m:x.m||null}));
+  return {v:1,goal:String(c.goalsShort||c.goalText||'').trim(),goalL:String(c.goalsLong||'').trim(),name:c.name,first:String(c.name||'').split(' ')[0],coach:coachName(c.coachId)!=='—'?coachName(c.coachId):'',next,home,acks:A,exr:c.portalExr||{},msgs:(c.portalMsgs||[]).slice(-80),remote:!!c.remote,seed:c.remote&&c.remoteSeed?rtSeedOut(c):null,u:Date.now()};
 }
 function tpKeep(c){const k={...(S.cmKeep||{})};Object.values(c.coachMedia||{}).forEach(L=>(L||[]).forEach(m=>{if(m&&m.k)k[m.k]=m.n}));Object.values(c.exVideos||{}).forEach(m=>{if(m&&m.k)k[m.k]=m.n});(c.homeEx||[]).forEach(x=>{if(x.m&&x.m.k)k[x.m.k]=x.m.n});return k}
 async function tpPublish(cid,quiet){
@@ -3506,26 +3517,40 @@ const HOME_MAP=[
  [/סטפ אפ/,['סטפ אפ','על מדרגה בבית, יד על מעקה']],
  [/הליכה עם דאמבל/,['הליכה עם דאמבל ביד אחת','במקום דאמבל – שקית קניות או בקבוק']],
  [/הרמת ברכיים/,['דד באג','בשכיבה על הגב']],
- [/פלאנק|דד באג|בירד דוג|כפיפות בטן|אלכסונים/,['=','על הרצפה או על המיטה']],
+ [/פלאנק|דד באג|בירד דוג|כפיפות בטן|אלכסונים|סופרמן|טאק אפס|הרמת רגליים בישיבה/,['=','על הרצפה, על המיטה או על כיסא יציב']],
+ [/סווינג|גוד מורנינג/,['דדליפט רומני','עם 2 בקבוקי מים או בלי משקל, ליד כיסא לביטחון']],
+ [/פשיטת ירך בספסל רומי/,["גלוט ברידג'",'בשכיבה על הגב, על הרצפה או על המיטה']],
+ [/פליי/,['פתיחת ידיים עם גומייה','גומייה מאחורי הגב, בישיבה על כיסא']],
+ [/סיבוב חיצוני/,['סיבוב חיצוני עם גומייה','מרפק צמוד לגוף, בישיבה או בעמידה']],
+ [/סיבוב פנימי/,['סיבוב פנימי עם גומייה','מרפק צמוד לגוף, הגומייה קשורה לידית דלת']],
+ [/סקאל קראשר/,['פשיטת מרפקים עם גומייה','']],
+ [/פארמר ווק/,['פארמר ווק עם שקיות','שקית קניות או בקבוק מים בכל יד, הליכה בבית בקו ישר']],
+ [/פאלוף|פוש פול פרס/,['פאלוף פרס עם גומייה','גומייה קשורה לידית דלת, עומדים בצד ודוחפים קדימה']],
+ [/וודצ'ופ/,["וודצ'ופ עם גומייה",'גומייה קשורה לידית דלת']],
+ [/קראנץ' בכבל/,['כפיפות בטן','על הרצפה או על המיטה']],
+ [/פשיטת ברכיים בישיבה|פשיטת ברך/,['פשיטת ברך עם גומייה','בישיבה על כיסא, הגומייה סביב הקרסול']],
+ [/קפיצה ממדרגה/,['סטפ דאון','בבית בלי קפיצה, על המדרגה הנמוכה, יד על מעקה']],
+ [/עמידה על רגל אחת|עמידת טנדם|הליכת טנדם|הליכה לאחור|הליכה צידית|מונסטר ווק|עלייה וירידה ממדרגה|כפיפת ירך בעמידה|הרמות טיבאליס/,['=','ליד קיר, שיש או כיסא יציב, כדי שתהיה תמיכה קרובה']],
+ [/דחיפות/,['עמידה על רגל אחת','ליד קיר, שיש או כיסא יציב. דחיפות עושים רק בסטודיו עם המאמן']],
+ [/קלאם שאל|קימה מהרצפה|ישיבה סטטית על הקיר/,['=','']],
 ];
 function homeAdapt(name){const n=String(name||'');for(const [re,to] of HOME_MAP){if(re.test(n)){if(!to)return null;return {n:to[0]==='='?n:to[0],note:to[1]}}}return {n,note:'לבצע בבית בלי ציוד או עם גומייה'}}
-async function homeFromPlan(c,mode){let ps=[];if(S.P&&S.P.clientId===c.id)ps=plannedSessions(S.P);else{try{const q=await S.db.collection('sessions').where('clientId','==',c.id).get();ps=q.docs.map(d=>d.data()).filter(x=>x.status==='planned')}catch(e){}}
+async function homeFromPlan(c,mode){let ps=[];try{ps=(await tpPlanned(c)).planned}catch(e){}if(!ps.length&&S.P&&S.P.clientId===c.id)ps=plannedSessions(S.P);
   const out=[],seen=new Set();ps.forEach(s=>(s.exercises||[]).forEach(e=>{if(!e.name)return;const reps=e.repMin&&e.repMax&&String(e.repMin)!==String(e.repMax)?e.repMin+'-'+e.repMax:String(e.repMax||e.repMin||'');const sets=String(e.targetSets||'');
     if(mode==='min'){const a=homeAdapt(e.name);if(!a||seen.has(a.n))return;seen.add(a.n);out.push({n:dn(a.n),sets,reps,kg:'',note:[a.note,dn(a.n)!==dn(e.name)?'במקום: '+dn(e.name):''].filter(Boolean).join(' · ')})}
     else{if(seen.has(e.name))return;seen.add(e.name);out.push({n:dn(e.name),sets,reps,kg:e.targetKg!=null?String(e.targetKg):'',note:[e.tempo,e.notes].filter(Boolean).join(' · ')})}}));
-  out.forEach(x=>{const l=libFind(x.n);x.unit=l?l[1]:(x.kg?'kg':'bw')});return out}
+  out.forEach(x=>{const l=libFind(x.n);x.unit=mode==='min'?(l&&l[1]==='sec'?'sec':'bw'):(l?l[1]:(x.kg?'kg':'bw'));if(mode==='min')x.kg='';x.fq=x.fq||'3'});return out}
 function homeAskCard(c){const f=String(c.name).split(' ')[0];const has=(c.homeEx||[]).some(x=>x&&x.n);
   if(c.remote)return '';
   return `<div class="card" id="homeAsk" style="border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))"><h2 style="margin-top:0">🏠 מה לשלוח ל${esc(f)} לבית?</h2>
   <div class="row" style="gap:10px;align-items:stretch;flex-wrap:wrap">
-   <button class="btn primary" style="flex:1;min-width:220px;text-align:right;padding:14px" data-act="homeFill" data-mode="studio" data-write><b>🏋️ התוכנית כמו בסטודיו</b><br><span class="small" style="font-weight:400">אותם תרגילים, סטים, חזרות ומשקלים כמו עם המאמן</span></button>
-   <button class="btn primary" style="flex:1;min-width:220px;text-align:right;padding:14px;background:#0f766e;border-color:#0f766e" data-act="homeFill" data-mode="min" data-write><b>🪑 אותה תוכנית – ציוד מינימלי</b><br><span class="small" style="font-weight:400">כל תרגיל מותאם לבית: כיסא, קיר, גומייה או בקבוקי מים</span></button>
+   <button class="btn primary" style="flex:1;min-width:220px;text-align:right;padding:14px" data-act="homeFill" data-mode="studio" data-write><b>🏋️ התוכנית שבסטודיו בדיוק</b><br><span class="small" style="font-weight:400">אותם תרגילים, סטים, חזרות ומשקלים כמו עם המאמן</span></button>
+   <button class="btn primary" style="flex:1;min-width:220px;text-align:right;padding:14px;background:#0f766e;border-color:#0f766e" data-act="homeFill" data-mode="min" data-write><b>🪑 אותה תוכנית – ציוד מינימלי</b><br><span class="small" style="font-weight:400">כל תרגיל מותאם לבית</span></button>
   </div>
-  ${has?`<p class="muted small" style="margin:8px 0 0">שימו לב: הבחירה תחליף את רשימת התרגילים לבית הנוכחית (${(c.homeEx||[]).filter(x=>x&&x.n).length} תרגילים).</p>`:''}
-  <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="homeAskNo">בלי שינוי – להמשיך לרשימה הקיימת</button></div></div>`}
+  ${has?`<p class="muted small" style="margin:8px 0 0">שימו לב: הבחירה תחליף את רשימת התרגילים לבית הנוכחית (${(c.homeEx||[]).filter(x=>x&&x.n).length} תרגילים).</p>`:''}</div>`}
 function tPortal(c){
-  if(S.homeAsk===c.id&&c.portal) return homeAskCard(c)+tPortalBody(c);
-  return tPortalBody(c)}
+  if(!c.portal) return tPortalBody(c);
+  return homeAskCard(c)+tPortalBody(c)}
 function tPortalBody(c){
   if(!c.portal) return `<div class="card"><h2>📱 דף אישי למתאמן</h2>
     <p>דף פרטי בטלפון של ${esc(c.name)}: התוכנית שלו עם המשקלים והחזרות, סרטוני הדגמה, ותרגילים שתיתנו לבית. כשהוא לא מגיע לסטודיו (למשל בחו"ל), הוא יכול להתאמן לפי התוכנית, לתעד את התוצאות ולשלוח לכם תמונה או סרטון.</p>
@@ -3542,7 +3567,7 @@ function tPortalBody(c){
       <div class="row" style="margin-top:6px">${o.kind==='media'?`<button class="btn sm" data-act="tpOpenM" data-r="${esc(o.r)}" data-n="${o.n}" data-t="${esc(o.mt||'')}">פתיחה</button>`:''}
       ${o.kind==='log'?(imp[o.r]?'<span class="chip up">נוסף להיסטוריה ✓</span>':`<button class="btn sm" data-act="tpImport" data-r="${esc(o.r)}" data-write>הוספה להיסטוריה כאימון</button>`):''}
       ${A[o.r]!=null?`<span class="chip up">✓ ענית${A[o.r]?': '+esc(A[o.r]):''}</span>`:`<input class="tpack" data-r="${esc(o.r)}" placeholder="תשובה קצרה (לא חובה)" style="flex:1;min-width:140px"><button class="btn sm" data-act="tpAck" data-r="${esc(o.r)}" data-write>✓ ראיתי</button>`}</div></div>`).join('');
-  return `<div class="card"><div class="spread"><h2 style="margin:0">📱 הדף האישי של ${esc(c.name)}</h2><span class="muted small">עודכן: ${c.portalPub?new Date(c.portalPub).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}</span></div>
+  const oldLayout=`<div class="card"><div class="spread"><h2 style="margin:0">📱 הדף האישי של ${esc(c.name)}</h2><span class="muted small">עודכן: ${c.portalPub?new Date(c.portalPub).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}</span></div>
     <div class="row" style="margin-top:10px"><a class="btn primary" data-own="1" href="${esc(wa)}" target="_blank" rel="noopener">שליחה בווטסאפ</a><button class="btn" data-act="tpCopy">העתקת הקישור</button><a class="btn" href="${esc(link)}" target="_blank" rel="noopener">פתיחת הדף</a>
     <button class="btn" data-act="tpPub" data-write ${S.tpBusy[c.id]==='pub'?'disabled':''}>${S.tpBusy[c.id]==='pub'?'מעדכן…':'↻ עדכון הדף'}</button></div>
     <p class="muted small" style="margin:8px 0 0">כל שינוי באימון המתוכנן מתעדכן בדף לבד אחרי כמה שניות.</p>
@@ -3562,6 +3587,22 @@ function tPortalBody(c){
       <div class="row">${x.m?`<span class="chip up">יש סרטון ✓</span><button class="btn ghost sm" data-act="tpHVid" data-i="${i}" data-write>החלפת סרטון</button>`:`<button class="btn sm" data-act="tpHVid" data-i="${i}" data-write>📷 צילום / סרטון</button>`}<button class="btn ghost sm" data-act="tpHDel" data-i="${i}" data-write>הסרה</button></div></div>`}).join('')}
     <div class="row" style="margin-top:10px"><button class="btn" data-act="tpHAdd" data-write>+ תרגיל</button>${H.length?`<button class="btn primary" data-act="tpHSave" data-write>שמירה ועדכון הדף</button>`:''}${H.some(x=>x.n)&&c.portalPub?`<a class="btn primary" data-own="1" style="background:#25D366;border-color:#25D366" href="${esc(tpWa(c,tpHomeMsg(c)))}" target="_blank" rel="noopener">📲 שליחת התרגילים בווטסאפ</a>`:''}</div>${c.phone?'':'<p class="muted small" style="margin:6px 0 0">כדי שהווטסאפ ייפתח ישר אצל המתאמן, הוסיפו את הטלפון שלו בתיק המתאמן.</p>'}</div>`}
   <div class="spread"><span></span>${S.tpConfirmDel===c.id?`<span class="row small"><span class="muted">לבטל את הקישור? הדף יפסיק לעבוד, וגם מה שהמתאמן שלח יימחק.</span><button class="btn danger sm" data-act="tpDel" data-write>כן, ביטול</button><button class="btn ghost sm" data-act="tpDelNo">לא</button></span>`:`<button class="btn ghost sm" data-act="tpDelAsk" data-write>ביטול הקישור</button>`}</div>`;
+  if(c.remote) return oldLayout;
+  const FQ=['','1','2','3','4','5','6','7'];
+  const homeCard=`<div class="card" id="homeEd"><h2 style="margin-top:0">🏠 תרגילים לבית / לחו"ל</h2><p class="muted small" style="margin-top:0">כותבים כל תרגיל: כמה סטים, חזרות או שניות, וכמה פעמים בשבוע. מצלמים סרטון ומסבירים בקול, והדגשים נכתבים לבד מתוך ההסבר. בסוף שולחים ל${esc(String(c.name).split(' ')[0])} בווטסאפ.</p>
+    ${H.map((x,i)=>{const hs=tpHomeStats(c)[x.n];return `<div class="tphome">${x.n?`<div class="small" style="margin-bottom:6px">${hs?`✓ עשה/תה <b>${hs.n} פעמים</b> בשבועיים · אחרון ${tpDay(hs.last)}${hs.pain!=null?` · <span style="${hs.pain>=4?'color:var(--bad);font-weight:700':''}">כאב ${hs.pain}/10</span>`:''}`:'<span class="muted">עוד לא דיווח/ה שעשה את זה</span>'}</div>`:''}<div class="form-grid">
+      <label class="f" style="grid-column:1/-1">תרגיל<input list="lib" data-th="${i}.n" value="${esc(x.n||'')}"></label>
+      <label class="f">סטים<input inputmode="numeric" data-th="${i}.sets" value="${esc(x.sets||'')}" dir="ltr"></label>
+      <label class="f">חזרות או שניות<input data-th="${i}.reps" value="${esc(x.reps||'')}" dir="ltr" placeholder="8-10"></label>
+      <label class="f">יחידה<select data-th="${i}.unit"><option value="bw" ${x.unit!=='sec'&&x.unit!=='kg'?'selected':''}>חזרות</option><option value="sec" ${x.unit==='sec'?'selected':''}>שניות</option><option value="kg" ${x.unit==='kg'?'selected':''}>חזרות עם משקל</option></select></label>
+      <label class="f">משקל (ק"ג)<input inputmode="decimal" data-th="${i}.kg" value="${esc(x.kg||'')}" dir="ltr" placeholder="לא חובה"></label>
+      <label class="f">כמה פעמים בשבוע<select data-th="${i}.fq">${FQ.map(v=>`<option value="${v}" ${String(x.fq||'')===v?'selected':''}>${v?(v==='7'?'כל יום':v==='1'?'פעם אחת':v+' פעמים'):'—'}</option>`).join('')}</select></label>
+      <label class="f" style="grid-column:1/-1">דגשים<textarea data-th="${i}.note" rows="3" placeholder="נכתב לבד מתוך ההסבר בסרטון, או כותבים כאן">${esc(x.note||'')}</textarea></label></div>
+      <div class="hvst small" id="hvst_${i}"></div>
+      <div class="row">${x.m?`<span class="chip up">יש סרטון ✓</span>`:''}<button class="btn sm primary" data-act="tpHRec" data-i="${i}" data-write>🎥 ${x.m?'צילום מחדש':'צילום סרטון'}</button><button class="btn ghost sm" data-act="tpHVid" data-i="${i}" data-write>מהגלריה</button><button class="btn ghost sm" data-act="tpHDel" data-i="${i}" data-write>הסרת התרגיל</button></div></div>`}).join('')}
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="tpHAdd" data-write>+ תרגיל</button>${H.length?`<button class="btn primary" data-act="tpHSave" data-write>שמירה ועדכון הדף</button>`:''}${H.some(x=>x.n)&&c.portalPub?`<a class="btn primary" data-own="1" style="background:#25D366;border-color:#25D366" href="${esc(tpWa(c,tpHomeMsg(c)))}" target="_blank" rel="noopener">📲 שליחה ל${esc(String(c.name).split(' ')[0])} בווטסאפ</a>`:''}<a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener">👀 איך זה נראה אצל המתאמן</a></div>${c.phone?'':'<p class="muted small" style="margin:6px 0 0">כדי שהווטסאפ ייפתח ישר אצל המתאמן, הוסיפו את הטלפון שלו בתיק המתאמן.</p>'}${gemKey()?'':(ADM()?`<p class="small" style="margin:8px 0 0">🎙️ כדי שהדגשים ייכתבו לבד מהסרטון: <button class="btn ghost sm" data-act="tpGemSet" data-write>חיבור ג׳מיני</button></p>`:'')}</div>`;
+  const extra=`<details class="card"><summary style="cursor:pointer"><b>⚙️ קישור, הגדרות ומה שהמתאמן שלח</b></summary>${oldLayout.replace(tpChat(c,L),'').replace(/<div class="card"><h2>🏠 תרגילים לבית \/ לחו"ל<\/h2>[\s\S]*$/,'')}</details>`;
+  return homeCard+tpChat(c,L)+extra+`<div class="spread"><span></span>${S.tpConfirmDel===c.id?`<span class="row small"><span class="muted">לבטל את הקישור? הדף יפסיק לעבוד, וגם מה שהמתאמן שלח יימחק.</span><button class="btn danger sm" data-act="tpDel" data-write>כן, ביטול</button><button class="btn ghost sm" data-act="tpDelNo">לא</button></span>`:`<button class="btn ghost sm" data-act="tpDelAsk" data-write>ביטול הקישור</button>`}</div>`;
 }
 function tpInbox(){const L=S.clients.filter(c=>c.portal&&tpMine(c)&&S.tpNew[c.id]&&(c.remote||ttype(c)==='remote'||(c.homeEx||[]).some(x=>x&&x.n))).map(c=>({c,n:S.tpNew[c.id],last:(S.tpReps[c.id]||[])[0]}));
   if(!L.length) return '';
@@ -3607,7 +3648,65 @@ async function shrinkVideo(file,prog){try{
   await ended;on=false;g.drawImage(v,0,0,W,H);rec.stop();await stopped;URL.revokeObjectURL(url);
   const out=new Blob(ch,{type:mt.split(';')[0]});return out.size>200000&&out.size<file.size?new File([out],'video.'+(/mp4/.test(mt)?'mp4':'webm'),{type:out.type}):file}catch(e){return file}}
 function tpPickFile(cb){const i=document.createElement('input');i.type='file';i.accept='video/*,image/*';i.onchange=()=>{const f=i.files&&i.files[0];if(f)cb(f)};i.click()}
-function tpHRead(c){const H=clone(c.homeEx||[]);document.querySelectorAll('[data-th]').forEach(el=>{const [i,k]=el.dataset.th.split('.');if(H[+i])H[+i][k]=el.value.trim()});H.forEach(x=>{const l=libFind(x.n);x.unit=l?l[1]:(x.unit||'bw')});return H}
+function tpHRead(c){const H=clone(c.homeEx||[]);document.querySelectorAll('[data-th]').forEach(el=>{const [i,k]=el.dataset.th.split('.');if(H[+i])H[+i][k]=el.value.trim()});H.forEach(x=>{const l=libFind(x.n);x.unit=x.unit||(l?l[1]:'bw')});return H}
+/* ===== ג׳מיני: תמלול ההסבר בסרטון לדגשים (המפתח נשמר בהגדרות הסטודיו, לכל הצוות) ===== */
+function gemKey(){return String((S.meta&&S.meta.gemKey)||((S.aiCfg||{}).key)||'').trim()}
+const GEM_PROMPT='זו הקלטה של מאמן כושר שמסביר תרגיל לבית למתאמן מבוגר (גיל 60 ומעלה). כתוב בעברית את הדגשים של התרגיל רק לפי מה שנאמר בהקלטה, בלי להמציא. סדר: מנח התחלתי, ציוד (אם נאמר), התנועה, נשימה (אם נאמרה), דגשים. משפטים קצרים ופשוטים בגוף ראשון רבים ("עומדים", "מורידים"), שורה לכל נקודה, בלי כותרות ובלי כוכביות. אם לא נאמר שום הסבר על התרגיל, החזר רק את המילה: ריק';
+const GEM_FB=['gemini-flash-latest','gemini-3.5-flash','gemini-3-flash','gemini-flash-lite-latest','gemini-2.5-flash'];
+async function gemModels(key){try{const c=JSON.parse(localStorage.getItem('rs_gem_models')||'null');if(c&&c.t>Date.now()-864e5&&c.m&&c.m.length)return c.m}catch(e){}
+  let L=[];try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':key}});const j=await r.json();
+   (j.models||[]).forEach(m=>{const n=String(m.name||'').replace(/^models\//,'');if((m.supportedGenerationMethods||[]).indexOf('generateContent')<0||!/flash/.test(n)||/image|tts|live|audio|embed|exp|preview|thinking|8b/.test(n))return;L.push(n)});
+   const v=n=>{const x=n.match(/(\d+(?:\.\d+)?)/);return x?parseFloat(x[1]):(/latest/.test(n)?99:0)};L.sort((a,b)=>(/lite/.test(a)-/lite/.test(b))||v(b)-v(a))}catch(e){}
+  const out=[...new Set([...L,...GEM_FB])].slice(0,7);if(L.length)try{localStorage.setItem('rs_gem_models',JSON.stringify({t:Date.now(),m:out}))}catch(e){}return out}
+function ab2b64(buf){const b=new Uint8Array(buf);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
+async function toWav16(ab){const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();let buf;try{buf=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab.slice(0),res,rej);if(p&&p.then)p.then(res,rej)})}finally{try{ctx.close()}catch(e){}}
+  if(buf.duration>300)throw new Error('long');const sr=16000,len=Math.ceil(buf.duration*sr);const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const oc=new OAC(1,len,sr);const src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start(0);
+  const r=await oc.startRendering();const d=r.getChannelData(0),n=d.length,out=new ArrayBuffer(44+n*2),v=new DataView(out);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,d[i]));v.setInt16(44+i*2,x<0?x*0x8000:x*0x7FFF,true)}return out}
+async function gemTranscribe(file){const key=gemKey();if(!key)throw {he:'ג׳מיני לא מחובר באפליקציה'};
+  const ab=await file.arrayBuffer();let mime,b64;
+  try{b64=ab2b64(await toWav16(ab));mime='audio/wav'}catch(e){if(e&&e.message==='long')throw {he:'הסרטון ארוך מ-5 דקות'};if(file.size>18*1048576)throw {he:'לא הצלחתי לקרוא את הקול מהסרטון'};b64=ab2b64(ab);mime=/quicktime|\.mov$/i.test(file.type+file.name)?'video/mov':(file.type||'video/mp4')}
+  let last='';for(const m of await gemModels(key)){try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:GEM_PROMPT},{inline_data:{mime_type:mime,data:b64}}]}],generationConfig:{temperature:0.2}})});
+    const j=await r.json().catch(()=>({}));if(r.ok){const c0=j.candidates&&j.candidates[0];const t=c0&&c0.content&&c0.content.parts?c0.content.parts.map(p=>p.text||'').join('').trim():'';if(t)return t.replace(/\*\*/g,'').replace(/^\s*[\*\-•]\s*/gm,'').trim();last='empty';continue}
+    last=r.status+' '+((j.error&&j.error.message)||'');if(r.status===403||/API key not valid/i.test(last))break}catch(e){last='net'}}
+  try{localStorage.removeItem('rs_gem_models')}catch(e){}
+  throw {he:/API key not valid/i.test(last)?'מפתח ג׳מיני לא תקין':/429/.test(last)?'ג׳מיני עמוס כרגע, נסו שוב בעוד דקה':'התמלול לא הצליח ('+last.slice(0,60)+')'}}
+/* מצלמה עם השהייה (כמו באפליקציית הקליניקה): איכות גבוהה, ספירה לאחור, ואז ההקלטה */
+function recWithDelay(){return new Promise(resolve=>{
+  let face='environment',stream=null,rec=null,chunks=[],tm=null,cd=null,t0=0;
+  const ov=document.createElement('div');ov.id='dlyov';ov.setAttribute('style','position:fixed;inset:0;z-index:99999;background:#000');
+  ov.innerHTML='<video playsinline muted autoplay style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></video><div class="tp" style="position:absolute;top:18px;left:0;right:0;text-align:center;color:#fff;font-size:20px;text-shadow:0 0 8px #000">מכוונים את המצלמה ולוחצים ״התחל״</div><div class="cdn" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:180px;font-weight:900;color:#fff;text-shadow:0 0 30px #000;pointer-events:none"></div><div style="position:absolute;bottom:28px;left:0;right:0;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:0 12px"><select class="dl" style="font-size:18px;padding:10px;border-radius:20px"><option value="0">בלי השהייה</option><option value="3">השהייה 3 שניות</option><option value="5">השהייה 5 שניות</option><option value="10">השהייה 10 שניות</option></select><button class="go" style="font-size:22px;font-weight:700;padding:16px 26px;border-radius:40px;border:0;background:#C62828;color:#fff">⏺️ התחל</button><button class="fl" style="font-size:20px;padding:16px 22px;border-radius:40px;border:0">🔄 מצלמה</button><button class="x" style="font-size:20px;padding:16px 22px;border-radius:40px;border:0">✖️ ביטול</button></div>';
+  document.body.appendChild(ov);const v=ov.querySelector('video'),top=ov.querySelector('.tp'),cdn=ov.querySelector('.cdn'),go=ov.querySelector('.go'),fl=ov.querySelector('.fl'),dl=ov.querySelector('.dl');
+  try{const sv=localStorage.getItem('rs_dly');if(sv!=null)dl.value=sv;else dl.value='3'}catch(e){}
+  const beep=(f,ms)=>{try{const A=window.AudioContext||window.webkitAudioContext;const c=beep.c||(beep.c=new A());const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.value=.25;o.start();o.stop(c.currentTime+ms/1000)}catch(e){}};
+  const stopS=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};
+  const close=f=>{clearInterval(tm);clearInterval(cd);stopS();ov.remove();resolve(f||null)};
+  const start=async()=>{stopS();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:1280},height:{ideal:720}},audio:true})}catch(e){top.textContent='⚠️ אין גישה למצלמה. צריך לאשר מצלמה ומיקרופון בדפדפן';return}v.srcObject=stream;v.style.transform=face==='user'?'scaleX(-1)':''};
+  fl.onclick=()=>{if(rec)return;face=face==='environment'?'user':'environment';start()};
+  ov.querySelector('.x').onclick=()=>{try{if(rec&&rec.state!=='inactive'){rec.onstop=null;rec.stop()}}catch(e){}close(null)};
+  const begin=()=>{chunks=[];const L=['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'];const mt=window.MediaRecorder&&L.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||'';
+    try{rec=mt?new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:2500000}):new MediaRecorder(stream)}catch(e){top.textContent='⚠️ המכשיר לא תומך בהקלטה מתוך האפליקציה';return}
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=()=>{const type=(rec.mimeType||mt||'video/mp4').split(';')[0];close(new File([new Blob(chunks,{type})],'home-'+Date.now()+'.'+(/mp4/.test(type)?'mp4':'webm'),{type}))};
+    rec.start(1000);t0=Date.now();go.textContent='⏹️ סיום צילום';
+    tm=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);top.textContent='🔴 מצלם… '+Math.floor(s/60)+':'+('0'+s%60).slice(-2);if(s>=300)rec.stop()},500)};
+  go.onclick=()=>{if(rec&&rec.state==='recording'){rec.stop();return}if(cd){clearInterval(cd);cd=null;cdn.textContent='';go.textContent='⏺️ התחל';dl.style.display=fl.style.display='';return}if(!stream)return;
+    const d=parseInt(dl.value,10)||0;try{localStorage.setItem('rs_dly',String(d))}catch(e){}dl.style.display=fl.style.display='none';
+    if(!d){beep(990,300);begin();return}go.textContent='✖️ עצור ספירה';let n=d;cdn.textContent=n;beep(660,150);
+    cd=setInterval(()=>{n--;if(n>0){cdn.textContent=n;beep(660,150);return}clearInterval(cd);cd=null;cdn.textContent='';beep(990,400);begin()},1000)};
+  start()})}
+async function homeVideo(c,i,f,fromCam){const st=()=>document.getElementById('hvst_'+i);const say=(t,col)=>{const e=st();if(e){e.textContent=t;e.style.color=col||''}};
+  if(f.size>300*1048576){toast('הקובץ גדול מדי (עד 300MB)');return}
+  if(!fromCam&&/^video/.test(f.type)&&f.size>40*1048576){toast('מכווץ את הסרטון…');f=await shrinkVideo(f,p=>toast('מכווץ את הסרטון… '+Math.round(p*100)+'%'))}
+  const trP=/^video/.test(f.type)&&gemKey()?gemTranscribe(f).then(t=>({t}),e=>({err:(e&&e.he)||'התמלול לא הצליח'})):null;
+  if(trP)say('🎙️ מתמלל את ההסבר שלך וכותב את הדגשים…');
+  toast('מעלה… 0%');
+  try{const m=await tpUpMedia(c,f,p=>toast('מעלה… '+Math.round(p*100)+'%'));const H=tpHRead(c);if(!H[i])return;H[i].m=m;
+    let msg='הסרטון עלה לדף של המתאמן ✓';
+    if(trP){const r=await trP;if(r.t&&!/^ריק\.?$/.test(r.t)){H[i].prevNote=H[i].note||'';H[i].note=r.t;msg='הסרטון עלה והדגשים נכתבו מתוך ההסבר ✓'}else if(r.t){msg='הסרטון עלה. לא שמעתי הסבר בסרטון, הדגשים נשארו כמו שהיו'}else msg='הסרטון עלה, אבל '+r.err}
+    await updClient(c.id,{homeEx:H});c.homeEx=H;await tpPublish(c.id,true);toast(msg);render();setTimeout(()=>say(msg.includes('✓')?'✅ '+msg:'⚠️ '+msg,msg.includes('✓')?'#2E7D32':'#C62828'),60);
+  }catch(e){toast('ההעלאה נכשלה. בדקו אינטרנט ונסו שוב')}}
 async function tpAct(name,el){
   const c=client(); if(!c) return;
   switch(name){
@@ -3653,7 +3752,10 @@ async function tpAct(name,el){
     try{const x=await tpCtx(c); const b=await PC.getBlob(x.k,n,pi=>tpPost('rmget',{s:x.s,w:x.w,r,i:pi}),t,f=>{box.innerHTML=`<span class="muted small">טוען… ${Math.round(f*100)}%</span>`}); S.tpUrls[r]=URL.createObjectURL(b); el.click();}catch(e){box.innerHTML='<span class="muted small">לא נטען. נסו שוב</span>'}
     break;}
   case 'tpImport': {const o=(S.tpReps[c.id]||[]).find(x=>x.r===el.dataset.r); if(!o) return; if(await tpImportLog(c,o)) toast('נוסף להיסטוריה ✓ (אימון עצמאי)'); break;}
-  case 'tpVid': case 'tpHVid': tpPickFile(async f=>{
+  case 'tpHRec': {const i=+el.dataset.i;if(!navigator.mediaDevices||!window.MediaRecorder){toast('המכשיר לא תומך בצילום מתוך האפליקציה. משתמשים ב"מהגלריה"');break}const H=tpHRead(c);await updClient(c.id,{homeEx:H});c.homeEx=H;const f=await recWithDelay();if(f)await homeVideo(clientById(c.id)||c,i,f,true);break;}
+  case 'tpHVid': {const i=+el.dataset.i;const H=tpHRead(c);await updClient(c.id,{homeEx:H});c.homeEx=H;tpPickFile(f=>homeVideo(clientById(c.id)||c,i,f,false));break;}
+  case 'tpGemSet': {const k=(prompt('מדביקים כאן את מפתח ה-API של ג׳מיני (מתחיל ב-AIza). הוא יישמר בהגדרות הסטודיו וישמש את כל הצוות לתמלול:')||'').trim();if(!k)break;if(!/^AIza/.test(k)){toast('זה לא נראה כמו מפתח של ג׳מיני');break}try{const ok=await saveDoc('settings/meta',{...(S.meta||{}),gemKey:k});if(ok){S.meta={...(S.meta||{}),gemKey:k};localStorage.removeItem('rs_gem_models');toast('ג׳מיני מחובר ✓')}else toast('השמירה נכשלה')}catch(e){toast('השמירה נכשלה')}render();break;}
+  case 'tpVid': tpPickFile(async f=>{
     if(f.size>300*1048576){toast('הקובץ גדול מדי (עד 300MB)');return}
     if(/^video/.test(f.type)&&f.size>12*1048576){toast('מכווץ את הסרטון… 0% (לא לסגור את המסך)');f=await shrinkVideo(f,p=>toast('מכווץ את הסרטון… '+Math.round(p*100)+'% (לא לסגור את המסך)'))}
     toast('מעלה… 0%');
