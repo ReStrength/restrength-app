@@ -1444,6 +1444,9 @@ document.addEventListener('input',e=>{if(!e.target.matches)return;if(e.target.ma
 let _idT;document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.introdoc)return;const c=clientById(t.dataset.introdoc);if(!c)return;c.introDoc=t.value;clearTimeout(_idT);_idT=setTimeout(()=>updClient(c.id,{introDoc:c.introDoc}),900)},true);
 document.addEventListener('click',e=>{const td=e.target.closest&&e.target.closest('.sheet td.notes, .ptab td.pnotes');if(td&&e.target===td){const ta=td.querySelector('textarea');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}}});
 function editorFocused(){const a=document.activeElement;return !!(a&&a.closest&&a.closest('#main')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
+/* טלפון בתיק המתאמן נשמר מיד כשמקלידים (לא מחכה ללחיצה על "שמירה"), כדי שרענון של המסך לא ימחק אותו */
+document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='p_phone')return;const c=client();if(!c)return;c.phone=t.value.trim();clearTimeout(t._ph);t._ph=setTimeout(()=>updClient(c.id,{phone:c.phone}),700)},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='p_phone')return;const c=client();if(!c)return;c.phone=t.value.trim();clearTimeout(t._ph);updClient(c.id,{phone:c.phone}).then(ok=>{if(ok)toast('הטלפון נשמר ✓')})},true);
 function scheduleRender(){ if(editorFocused()){S.deferred=true;return} render(); }
 
 function vDashboard(){
