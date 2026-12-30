@@ -1795,7 +1795,7 @@ function ivOpening(c){
   /* מה שנכתב בגוף שלישי הופך לפנייה ישירה, לפי מגדר */
   const you=t=>t.replace(/(^|[\s,])(ו?ש?)(לו|לה)(?=[\s,.]|$)/g,'$1$2לך').replace(/(^|[\s,])(ו?ש?)(שלו|שלה)(?=[\s,.]|$)/g,'$1$2שלך')
     .replace(/(^|[\s,])ש(הוא|היא) /g,'$1ש').replace(/(^|[\s,])(ו?ש)(יוכל|תוכל|ירגיש|תרגיש|יצליח|תצליח)(?=[\s,.]|$)/g,(x,p,sh,v)=>p+sh+'ת'+v.slice(1)+(f?'י':''));
-  const clean=t=>String(t||'').replace(/\([^)]*(ארבוקס|\d{1,2}[./]\d{1,2})[^)]*\)/g,'').replace(/\s*\n+\s*/g,', ').replace(/\s{2,}/g,' ').replace(/^[\s,.;]+|[\s,.;]+$/g,'');
+  const clean=t=>String(t||'').replace(/[•●▪◦‣]/g,' ').replace(/(^|\n)\s*[-*]\s+/g,'$1').replace(/\([^)]*(ארבוקס|\d{1,2}[./]\d{1,2})[^)]*\)/g,'').replace(/\s*\n+\s*/g,', ').replace(/\s*([,.;])(\s*[,;])+/g,'$1').replace(/\.(?=\s*(וגם )?(רוצה|מעוניי))/g,',').replace(/\s{2,}/g,' ').replace(/^[\s,.;]+|[\s,.;]+$/g,'');
   const age=ageOf(c),st=clean(c.goalStart);
   const span=st.match(/(\d+\s*(?:שנים|שנה|חודשים|שבועות)|כמה (?:שנים|חודשים)|שנתיים|חצי שנה|שנה|חודשיים)/);
   const never=/(אף פעם|מעולם)[^,.]{0,20}(התאמ[נן]|אימון|חדר)|אין (לו |לה )?ניסיון|ללא ניסיון|לא התאמ[נן]\S* (אף פעם|מעולם)/.test(st);
@@ -3979,7 +3979,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261230151000';
+const APP_V='20261230152000';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
