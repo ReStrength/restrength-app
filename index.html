@@ -2276,7 +2276,9 @@ async function abIntroSync(){if(ABN.busy||!S.clients)return;ABN.busy=true;try{
   for(const c of L){await abNotesSync(c);await new Promise(r=>setTimeout(r,800))}}finally{ABN.busy=false}}
 function abDate(off){const d=new Date();d.setDate(d.getDate()+off);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
 function abNorm(s){return String(s||'').replace(/\s+/g,' ').trim()}
-function abClient(n){n=abNorm(n);if(!n)return null;return S.clients.find(c=>abNorm(c.name)===n)||S.clients.find(c=>{const a=abNorm(c.name);return a&&(n.startsWith(a)||a.startsWith(n))})||null}
+/* התאמת שם מהלוז לתיק: שם זהה (בלי הערות בסוגריים); התאמה חלקית רק כששני הצדדים כוללים לפחות שם פרטי ומשפחה – "ירין" הוא לא "ירין טסט" */
+function abKeyName(x){return abNorm(String(x||'').replace(/\([^)]*\)?/g,' ').replace(/[\u2066-\u2069]/g,''))}
+function abClient(n){const t=abKeyName(n);if(!t)return null;const two=x=>x.split(' ').length>1;return S.clients.find(c=>abKeyName(c.name)===t)||S.clients.find(c=>{const a=abKeyName(c.name);return a&&((two(a)&&t.startsWith(a+' '))||(two(t)&&a.startsWith(t+' ')))})||null}
 function abCoachMatch(k,name){if(!k)return true;const f=abNorm(k.name).split(' ')[0];return !!f&&abNorm(name).includes(f)}
 function abHtml(k){
   setTimeout(()=>abLoad(),0);
@@ -3953,7 +3955,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261230123000';
+const APP_V='20261230124000';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
