@@ -2247,6 +2247,9 @@ async function abNotesSync(c,force){if(!c||!S.db)return false;let ph=abPhone(c.p
   let uid=c.arboxId?String(c.arboxId):'';
   if(!ph&&!uid&&AB.book){const r=AB.book.find(o=>o.u&&abClient(o.n)===c);if(r){uid=String(r.u);await updClient(c.id,{arboxId:uid})}}
   /* מזהה ארבוקס מהלו״ז (שם מלא זהה, אדם אחד) קודם לטלפון: חיפוש לפי טלפון יכול להחזיר רשומה ישנה שנמחקה */
+  /* אחרי רענון על דף מתאמן הלוז עוד לא נטען – טוענים לפני שמחפשים */
+  if(!AB.ok){if(!AB.busy)await abLoad(true);for(let i=0;i<20&&AB.busy;i++)await new Promise(r=>setTimeout(r,300))}
+  if(!ph&&c.phone)ph=abPhone(c.phone);
   const ids=[...new Set((AB.book||[]).filter(o=>o.u&&abNorm(o.n)===abNorm(c.name)).map(o=>String(o.u)))];
   let sure=ids.length===1?ids[0]:String(c.arboxUid||'');
   if(sure&&sure!==String(c.arboxUid||'')){c.arboxUid=sure;updClient(c.id,{arboxUid:sure})}
@@ -3950,7 +3953,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261230122000';
+const APP_V='20261230123000';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
