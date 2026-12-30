@@ -2256,6 +2256,8 @@ async function abNotesSync(c,force){if(!c||!S.db)return false;let ph=abPhone(c.p
   const tk=c.id+'|'+sure;
   if(!ph&&!uid&&!sure)return false;if(!force&&(ABN.t[tk]&&Date.now()-ABN.t[tk]<6*3600e3))return false;ABN.t[tk]=Date.now();if(ph)abDetails(c,ph);
   try{const r=await fetch(ABN_HOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sure?{user_id:sure}:ph?{phone:ph}:{user_id:uid})});if(!r.ok)return false;const j=await r.json();
+    /* ארבוקס דוחה כשיש הרבה פניות יחד (429) – לא ממתינים 6 שעות, מנסים שוב */
+    if(j.found!=='1'){delete ABN.t[tk];ABN.fail=ABN.fail||{};const n=ABN.fail[tk]=(ABN.fail[tk]||0)+1;if(n<=3&&(force||S.clientId===c.id))setTimeout(()=>abNotesSync(c,force),25000*n);return false}
     let raw='';try{raw=decodeURIComponent(String(j.notes||''))}catch(e){raw=String(j.notes||'')}raw=raw.trim();
     let iDoc='';try{iDoc=decodeURIComponent(String(j.introDoc||''))}catch(e){iDoc=String(j.introDoc||'')}iDoc=iDoc.trim();
     const changed=raw&&raw!==c.arboxNotesRaw||iDoc&&iDoc!==c.introDocRaw;if(!changed)return false;
@@ -3955,7 +3957,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261230124000';
+const APP_V='20261230125000';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
