@@ -1791,7 +1791,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* משפט הפתיחה מתמלא לבד ממה שכבר יודעים על המתאמן */
 function ivOpening(c){
   const nt=String(c.arboxNotesRaw||c.arboxNotes||''),sx=c.sex||(/(^|[\s,.:])בת \d/.test(nt)?'F':/(^|[\s,.:])בן \d/.test(nt)?'M':'');
-  const f=sx==='F',m=sx==='M',g=(a,b)=>m?a:f?b:a+'/'+b.slice(-1);
+  const f=sx==='F',m=sx==='M',g=(a,b,u)=>m?a:f?b:u;
   /* מה שנכתב בגוף שלישי הופך לפנייה ישירה, לפי מגדר */
   const you=t=>t.replace(/(^|[\s,])(ו?ש?)(לו|לה)(?=[\s,.]|$)/g,'$1$2לך').replace(/(^|[\s,])(ו?ש?)(שלו|שלה)(?=[\s,.]|$)/g,'$1$2שלך')
     .replace(/(^|[\s,])ש(הוא|היא) /g,'$1ש').replace(/(^|[\s,])(ו?ש)(יוכל|תוכל|ירגיש|תרגיש|יצליח|תצליח)(?=[\s,.]|$)/g,(x,p,sh,v)=>p+sh+'ת'+v.slice(1)+(f?'י':''));
@@ -1806,11 +1806,11 @@ function ivOpening(c){
   const hurt=/כא[בי]|כואב/.test(pain);
   const part=!hurt?'':/גב/.test(pain)?'את הגב':/ברכ|ברך/.test(pain)?'את הברכיים':/כת[פף]/.test(pain)?'את הכתף':/צוואר/.test(pain)?'את הצוואר':/ירך|ירכ/.test(pain)?'את הירך':/קרסול/.test(pain)?'את הקרסול':'';
   const bits=[];
-  if(age) bits.push(g('אתה בן ','את בת ')+age);
+  if(age) bits.push(g('אתה בן ','את בת ','אתה בן/בת ')+age);
   if(exp) bits.push(exp);
   if(goal) bits.push('המטרה שלך היא '+goal);
   if(pain) bits.push((bits.length?'ו':'')+'יש לך '+pain);
-  return `הבנתי ש${bits.join(', ')}. לכן נעבוד בהדרגה ואשמח ${g('שתגיד','שתגידי')} לי אם ומתי ${part?g('אתה מרגיש ','את מרגישה ')+part:g('אתה מרגיש','את מרגישה')+' כאב או חוסר נוחות'}, כדי שאדע להתאים לך כל תרגיל.`;
+  return `הבנתי ש${bits.join(', ')}. לכן נעבוד בהדרגה ואשמח ${g('שתגיד','שתגידי','שתגיד/י')} לי אם ומתי ${part?g('אתה מרגיש ','את מרגישה ','אתה מרגיש/ה ')+part:g('אתה מרגיש','את מרגישה','אתה מרגיש/ה')+' כאב או חוסר נוחות'}, כדי שאדע להתאים לך כל תרגיל.`;
 }
 function introCard(list){const pair=list.length>1;
   const h=t=>`<div style="font-size:23px;font-weight:900;margin:0 0 4px">${t}</div>`;
@@ -3979,7 +3979,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261230150000';
+const APP_V='20261230151000';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
