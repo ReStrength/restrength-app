@@ -1739,12 +1739,14 @@ function ivSave(c,patch){const v=ivState(c);c.introIv={goal:v.goal,marks:{...v.m
 function ivFirst(c){return String((c&&c.name)||'').trim().split(/\s+/)[0]}
 /* משפטי הקישור למטרה: כל חלק מודגש רק אם המתאמן הזכיר אותו */
 const IV_SAY=[
- {re:/סקוואט/,parts:['זה יעזור לך ',['לקום מהספה או מהשירותים לבד ובקלות',/(?<![א-ת])[והלמבש]{0,3}ספה(?![א-ת])|שירותים|כיסא|לקום(?! מהרצפה)/],', וגם ',['לשלוט בישיבה ולא להזרק למטה',/ישיבה|לשבת|להתיישב/],'.']},
- {re:/שכיבות/,parts:['זה יעזור לך לבנות כוח דחיפה ל',['דלתות כבדות',/דלת/],', ',['לדחוף עגלה',/עגלה|לדחוף|דחיפ/],' וגם נותן בסיס ',['לקום מהרצפה למקרה הצורך',/לקום מהרצפה|מהרצפה לקום|נפילה|ליפול|נפל/],'.']},
- {re:/הינג|דדליפט/,parts:['זה יעזור לך להרים ',['שקית קניות',/קניות|שקית|שקיות|לסחוב/],', ',['מזוודה',/מזווד/],' או ',['חפץ מהרצפה',/חפץ|להרים|להתכופף|נכד|נכדה/],' כשהגב מוגן והירכיים עושות את העבודה.']},
- {re:/משיכה/,parts:['זה מחזק את המשיכה של הידיים והשכמות, ',['לסגור תריס בקלות',/תריס/],', ',['למשוך דלת',/דלת|למשוך/],' או ',['להחזיק את עצמך יציב כשאתה זז',/יציב|יציבה/],'.']},
- {re:/לחיצת כתפיים/,parts:['זה יעזור לך ',['להגיע למדף גבוה בקלות',/מדף|להגיע גבוה|להגיע למקומות גבוהים/],', ',['להרים קופסה למדף',/קופסה|ארגז/],', ',['להכניס כלי לארון',/ארון|כלים/],' ו',['להרגיש בטוח בטווח המלא של הכתף',/כתף|כתפיים/],'.']},
- {re:/אלכסונים/,parts:['זה יעזור לך בשליטה בסיבוב של עמוד השדרה ובבלימת הגוף, ',['להסתכל אחורה בנהיגה',/נהיג|לנהוג|אחורה/],', ',['להושיט יד הצידה',/הצידה|להסתובב|סיבוב/],' ו',['לא לאבד שיווי משקל',/שיווי משקל|איזון/],'.']}];
+ {re:/סקוואט/,work:'סקוואט כדי להצליח לקום מהספה או מהשירותים לבד ובקלות, וגם לשלוט בישיבה ולא להזרק למטה',parts:['זה יעזור לך ',['לקום מהספה או מהשירותים לבד ובקלות',/(?<![א-ת])[והלמבש]{0,3}ספה(?![א-ת])|שירותים|כיסא|לקום(?! מהרצפה)/],', וגם ',['לשלוט בישיבה ולא להזרק למטה',/ישיבה|לשבת|להתיישב/]]},
+ {re:/שכיבות/,work:'שכיבות סמיכה (דחיפה עם הידיים) כדי להצליח לפתוח דלתות כבדות, לדחוף עגלה ולקום מהרצפה למקרה הצורך',parts:['זה יעזור לך לבנות כוח דחיפה ל',['דלתות כבדות',/דלת/],', ',['לדחוף עגלה',/עגלה|לדחוף|דחיפ/],' וגם נותן בסיס ',['לקום מהרצפה למקרה הצורך',/לקום מהרצפה|מהרצפה לקום|נפילה|ליפול|נפל/]]},
+ {re:/הינג|דדליפט/,work:'הרמת משקל עם גב ישר כדי להצליח להרים שקית קניות, מזוודה או חפץ מהרצפה כשהגב מוגן',parts:['זה יעזור לך להרים ',['שקית קניות',/קניות|שקית|שקיות|לסחוב/],', ',['מזוודה',/מזווד/],' או ',['חפץ מהרצפה',/חפץ|להרים|להתכופף|נכד|נכדה/],' כשהגב מוגן והירכיים עושות את העבודה']},
+ {re:/משיכה/,work:'משיכה עם הידיים כדי להצליח לסגור תריס בקלות, למשוך דלת ולהישאר יציבים בתנועה',parts:['זה מחזק את המשיכה של הידיים והשכמות, ',['לסגור תריס בקלות',/תריס/],', ',['למשוך דלת',/דלת|למשוך/],' או ',['להחזיק את עצמך יציב כשאתה זז',/יציב|יציבה/]]},
+ {re:/לחיצת כתפיים/,work:'הרמת משקולות מעל הראש כדי להצליח להגיע למדף גבוה, להרים קופסה ולהכניס כלים לארון',parts:['זה יעזור לך ',['להגיע למדף גבוה בקלות',/מדף|להגיע גבוה|להגיע למקומות גבוהים/],', ',['להרים קופסה למדף',/קופסה|ארגז/],', ',['להכניס כלי לארון',/ארון|כלים/],' ו',['להרגיש בטוח בטווח המלא של הכתף',/כתף|כתפיים/]]},
+ {re:/אלכסונים/,work:'סיבוב הגוף באלכסון כדי להצליח להסתכל אחורה בנהיגה, להושיט יד הצידה ולא לאבד שיווי משקל',parts:['זה יעזור לך בשליטה בסיבוב של עמוד השדרה ובבלימת הגוף, ',['להסתכל אחורה בנהיגה',/נהיג|לנהוג|אחורה/],', ',['להושיט יד הצידה',/הצידה|להסתובב|סיבוב/],' ו',['לא לאבד שיווי משקל',/שיווי משקל|איזון/]]}];
+function ivWork(k){if(k==='שיווי משקל')return 'תרגילי שיווי משקל כדי ללכת בביטחון ולא ליפול';const e=ivEntry(k);if(e)return e.work;
+  if(/מדרגה/.test(k))return 'עלייה על מדרגה כדי להצליח לעלות ולרדת מדרגות בביטחון';if(/מרפק/.test(k))return 'כפיפת מרפקים (הרמת משקולות בידיים) כדי לחזק את הזרועות';return k}
 function ivEntry(name){return IV_SAY.find(x=>x.re.test(String(name||'')))}
 /* הדירוג לפי סדר האמירה: מה שהמתאמן אמר ראשון קודם (0 = לא הוזכר) */
 function ivScore(name,goal){const e=ivEntry(name);if(!e||!goal)return 0;const at=e.parts.filter(Array.isArray).map(x=>goal.search(x[1])).filter(i=>i>=0);return at.length?100000-Math.min(...at):0}
@@ -1770,12 +1772,12 @@ function ivPut(text,emo,oldA,newA){const L=String(text).split('\n');const i=L.fi
   if(!newA)return text;const k=L[i].indexOf(':');const head=k<0?L[i]+':':L[i].slice(0,k+1);const rest=k<0?'':L[i].slice(k+1).trim();
   L[i]=head+' '+newA+(rest?'\n'+rest:'');return L.join('\n')}
 function ivGoals(list){const pair=list.length>1;return list.map(c=>{const g=ivState(c).goal.trim().replace(/\n+/g,' ');return g?(pair?ivFirst(c)+': ':'')+g:''}).filter(Boolean).join('\n')}
-function ivPutWork(text,pre,items){const q=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=new RegExp(q(pre)+'צריך לעבוד על:[^\\n.]*\\.');const neu=items.length?pre+'צריך לעבוד על: '+items.join(', ')+'.':'';
+function ivPutWork(text,pre,items){const q=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=new RegExp(q(pre)+'צריך לעבוד על:[^\\n.]*\\.');const neu=items.length?pre+'צריך לעבוד על: '+items.join('; ')+'.':'';
   if(re.test(text))return neu?text.replace(re,()=>neu):text.replace(new RegExp('\\n?'+re.source+' ?'),'');
   return neu?ivPut(text,'🔍','',neu):text}
 function ivSyncDoc(list){const c0=list[0];const pair=list.length>1;const def=introDocDefault(c0,list[1]);const g=ivGoals(list);const old=c0.introDocAuto||{};
   let t=c0.introDoc||def;t=ivPut(t,'🎯',old.g||'',g);
-  list.forEach(c=>{const m=ivState(c).marks;t=ivPutWork(t,pair?ivFirst(c)+': ':'',Object.keys(m).filter(k=>m[k]==='work'))});
+  list.forEach(c=>{const m=ivState(c).marks;t=ivPutWork(t,pair?ivFirst(c)+': ':'',Object.keys(m).filter(k=>m[k]==='work').map(ivWork))});
   c0.introDoc=t;c0.introDocAuto={g};const el=document.querySelector(`[data-introdoc="${c0.id}"]`);if(el){el.value=t;autoGrow(el)}
   updClient(c0.id,{introDoc:t,introDocAuto:{g}})}
 function ivList(cid){const G=S.view==='group'&&S.G&&S.G.edit&&S.G.edit.doc.intro?groupMembers(S.G.name):null;if(G&&G.some(c=>c.id===cid))return G.slice(0,2);return [clientById(cid)]}
@@ -1850,6 +1852,17 @@ async function introSend(c,d){const t=document.querySelector(`[data-introdoc="${
   if(t&&t.value!==c.introDoc){c.introDoc=t.value;updClient(c.id,{introDoc:t.value})}
   {const pp=partnerOf(c);if(!text||text===introDocDefault(c).trim()||(pp&&text===introDocDefault(c,pp).trim())) return false;}
   try{const r=await fetch(INTRO_HOOK,{method:'POST',body:new URLSearchParams({k:'rs-intro-7f3k',name:c.name||'',phone:c.phone||'',coach:coachName(S.meId),date:d.date||today(),text})});if(!r.ok)return false;try{const p=partnerOf(c);await introToGoals(c,text,p);try{const sp=abSpreadPatch(c,text.replace(/[🎯🔍📝]/g,' '),coachName(S.meId).split(' ')[0]),P={};['medHistory','limits','meds'].forEach(k=>{if(sp[k])P[k]=sp[k]});P.introDocAt=Date.now();P.introDocBy=coachName(S.meId);if(await updClient(c.id,P))Object.assign(c,P)}catch(e){}if(p&&text.includes(String(p.name||'').trim().split(/\s+/)[0]))await introToGoals(p,text,c)}catch(e){}return true}catch(e){return false}}
+/* אחרי סגירת מנוי: תדירות, ואז סוג אימון – והמאמן בונה מאפס */
+function afterIntroAsk(name,pair){return new Promise(res=>{let freq=0;const ov=document.createElement('div');ov.id='afterIntro';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center';
+  const box=h=>{ov.innerHTML=`<div style="background:var(--surface);border-radius:16px;padding:22px;max-width:560px;width:92%;max-height:90vh;overflow:auto;text-align:center">${h}<button class="btn ghost" data-x style="margin-top:14px">ביטול</button></div>`};
+  const done=v=>{ov.remove();res(v)};
+  box(`<h3 style="margin:0 0 16px">כמה פעמים בשבוע ${pair?'מתאמנים':'מתאמן'} ${esc(name)}?</h3><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn big" data-f="1">פעם בשבוע</button><button class="btn big" data-f="2">פעמיים בשבוע</button></div>`);
+  ov.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if(b.hasAttribute('data-x'))return done(null);
+    if(b.dataset.f){freq=Number(b.dataset.f);const tp=allTemplates().filter(t=>t.id!=='intro');
+      box(`<h3 style="margin:0 0 16px">איזה סוג אימון?</h3><div class="choices"><button class="choice" data-m="ss"><b>סופר סטים</b><span>תרגילים בזוגות – סט מכל תרגיל ברצף ואז מנוחה</span></button><button class="choice" data-m="single"><b>סטים רגילים</b><span>כל תרגיל בנפרד – כל הסטים שלו ואז התרגיל הבא</span></button>${pair?'<button class="choice" data-m="split"><b>תרגילים שונים לכל אחד</b><span>כל אחד מבני הזוג עם תוכנית משלו</span></button>':''}</div>${tp.length?`<div class="tpls"><span class="muted small">או להתחיל מתבנית:</span>${tp.map(t=>`<button class="chip" data-t="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div>`:''}`);return}
+    if(b.dataset.m||b.dataset.t)done({freq,mode:b.dataset.m||'ss',tpl:b.dataset.t||''})};
+  document.body.appendChild(ov)})}
 function introFill(d){(d.exercises||[]).forEach(ex=>{if(!ex.name)return;const n=Number(ex.targetSets)||2;const r=num(ex.repMin)??num(ex.repMax)??8;const kg=num(ex.targetKg);
   if(!(ex.sets||[]).some(x=>num(x.reps)!=null)) ex.sets=Array.from({length:n},()=>({kg:kg??'',reps:r}))})}
 function vGroup(){
@@ -2061,6 +2074,14 @@ async function gAct(name,el){
   case 'gNext': {
     const wasDone=d.status==='done';
     if(d.status!=='done'&&(d.intro||(d.exercises||[]).some(ex=>Object.values(ex.m||{}).some(mm=>mm.feel||(mm.sets||[]).some(r=>r!==''&&r!=null))))) await gAct('gComplete',el);
+    if(d.intro){const ex0=G.sessions.find(x=>x.status==='planned'&&!x.intro&&x.id!==G.edit.id);
+      if(ex0){G.edit={id:ex0.id,doc:gEnsureMembers(clone(ex0))};render();window.scrollTo(0,0);break;}
+      if(G.edit.doc.status!=='done')break;
+      const gm=groupMembers(G.name);const a=await afterIntroAsk(gm.map(c=>String(c.name||'').split(' ')[0]).join(' ו'),true);if(!a)break;
+      const exs=a.mode==='split'?[]:(a.tpl?tplExercises(a.tpl):templateExercises(a.mode));
+      const doc=gEnsureMembers({clientId:G.id,group:true,groupName:G.name,label:'1',seq:1,status:'planned',date:'',notes:'',warmup:'',createdAt:Date.now(),...(a.mode==='split'?{pairSplit:true}:{}),exercises:exs.map(e=>gNewEx(e))});
+      for(const c of gm)await updClient(c.id,{freq:a.freq,hasPlan:true,pendingApproval:false});
+      const ref=S.db.collection('sessions').doc();G.edit={id:ref.id,doc,local:true};await saveDoc('sessions/'+ref.id,doc);render();window.scrollTo(0,0);break;}
     const nextP=G.sessions.find(x=>x.status==='planned'&&x.id!==G.edit.id&&(x.seq??1)>(d.seq??1));
     /* אימון שנסגר עכשיו: התכנון הבא נבנה ממנו (סדר התרגילים והתוצאות העדכניים), גם אם כבר קיים תכנון ישן וריק. תכנון קיים שכבר הוזנו בו תוצאות לא נדרס */
     const nextUsed=nextP&&(nextP.exercises||[]).some(ex=>Object.values(ex.m||{}).some(mm=>mm&&(mm.feel||(mm.sets||[]).some(r=>r!==''&&r!=null))));
@@ -3167,6 +3188,12 @@ async function act(name,el){
   case 'planNext': {
     let d=ctx.edit.doc; const wasDone=d.status==='done';
     if(d.status!=='done'){ if(d.intro) introFill(d); if(!d.exercises.some(e=>exStats(e).done.length)){toast('קודם מזינים את תוצאות האימון הזה');return} await act('complete',el); d=ctx.edit.doc; if(d.status!=='done') return; }
+    if(d.intro){const ex=ctx.sessions.find(x=>x.status==='planned'&&!x.intro&&x.id!==ctx.edit.id);
+      if(ex){ctx.edit={id:ex.id,doc:clone(ex)};render();window.scrollTo(0,0);return}
+      const cl=clientById(ctx.clientId);const a=await afterIntroAsk(String((cl&&cl.name)||'').split(' ')[0],false);if(!a)return;
+      const doc=blankPlan(ctx.clientId,'1',a.mode);if(a.tpl)doc.exercises=tplExercises(a.tpl);
+      const ref=S.db.collection('sessions').doc();ctx.edit={id:ref.id,doc,local:true};await updClient(ctx.clientId,{freq:a.freq,hasPlan:true,pendingApproval:false});
+      await saveDoc('sessions/'+ref.id,doc);render();window.scrollTo(0,0);break;}
     const np=ctx.sessions.find(x=>x.status==='planned'&&String(x.label)===String(d.label)&&x.id!==ctx.edit.id);
     /* אימון שנסגר עכשיו: התכנון הבא נבנה ממנו (סדר, משקלים ותוכנית עדכניים), גם אם קיים תכנון ישן וריק. תכנון שכבר הוזנו בו תוצאות לא נדרס */
     const npUsed=np&&(np.exercises||[]).some(e=>(e.sets||[]).some(s=>s&&s.reps!==''&&s.reps!=null));
@@ -3915,7 +3942,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261230111000';
+const APP_V='20261230112000';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
