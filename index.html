@@ -2214,8 +2214,11 @@ function abClauses(t){return String(t||'').replace(/\s+/g,' ').split(/\s*[,.;\n]
 function abSpread(text){const o={g:[],st:[],med:[],lim:[],meds:[],age:null,sex:''};let last='';
   abClauses(text).forEach(cl=>{let k='';
     const am=cl.match(/(?:^|\s)(?:בת|בן|גיל)\s*(\d{2})(?!\d)/);if(am){o.age=+am[1];if(/^(?:בת|בן|גיל)\s*\d{2}$/.test(cl)){if(/בת/.test(cl))o.sex='F';else if(/בן/.test(cl))o.sex='M';return}}
+    if(am) cl=cl.replace(/^(?:בת|בן)\s*\d{2}\s+/,'');
+    /* "להרים את הנכדים ללא כאב" זו מטרה, לא היסטוריה רפואית */
+    const noPain=cl.replace(/(?:בלי|ללא)\s+(?:ה?כאב(?:ים)?|כאבי\s+\S+)/g,'');
     if(/תרופ|כדור(?:ים)? ל/.test(cl))k='meds';
-    else if(/רוצה|מטר[הת]|חשוב ל|מעוניינ/.test(cl)&&!/כא(?:ב|בי)|ניתוח|פציע/.test(cl))k='g';
+    else if(/רוצה|מטר[הת]|חשוב ל|מעוניינ/.test(cl)&&!/כא(?:ב|בי)|ניתוח|פציע/.test(noPain))k='g';
     else if(/מגביל|הגבלה|לא מפריע|אסור|להימנע|אין לה בעיה|אין לו בעיה/.test(cl))k='lim';
     else if(/כא(?:ב|בי|בים)|ניתוח|נותח|פציע|אבחנ|דלקת|שבר|פריצ|בלט|לחץ דם|סוכרת|אוסטאו|פרוק|החלפת|שחיק|סחרחור|נפיל|בקע|אי ספיק|ורידי|גרבי לחץ|אוזמפיק|זריק|פרקינסון|סרטן|מיניסקוס|דיסק|ניוונ|(?:^|\s)לב(?:\s|$)|קוצב|(?:^|\s)רגיש/.test(cl))k='med';
     else if(/מתאמנ|מתאמן|התאמנ|הולכת|הולך|הליכ|שוחה|שחיי|פילאטיס|יוגה|חדר כושר|ניסיון|לא יצא|ספורט|רוכב|ריצ/.test(cl))k='st';
@@ -2896,16 +2899,19 @@ function tProfile(c){
    <label class="f" for="p_start">תאריך התחלה<input id="p_start" type="date" value="${v('startDate')}"></label>
    <label class="f" for="p_status">סטטוס<select id="p_status">${[['active','פעיל'],['paused','בהקפאה'],['archived','ארכיון']].map(o=>`<option value="${o[0]}"${(c.status||'active')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
    <label class="f" for="p_by">שנת לידה${ageOf(c)?` <span class="muted small">(גיל ${ageOf(c)})</span>`:''}<input id="p_by" type="number" inputmode="numeric" dir="ltr" min="1920" max="2015" value="${esc(c.birthYear||'')}" placeholder="למשל 1958"></label>
-  </div>${(()=>{const it=[];const fd=x=>{const m=String(x||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'.'+m[2]+'.'+m[1]:''};if(c.birthDate&&fd(c.birthDate))it.push(['תאריך לידה',fd(c.birthDate)]);if(c.email)it.push(['אימייל',c.email]);if(c.phone2)it.push(['טלפון נוסף',c.phone2]);if(c.address)it.push(['כתובת',c.address]);if(c.height)it.push(['גובה',c.height]);if(c.weight)it.push(['משקל',c.weight]);if(c.leadSource)it.push(['איך הגיע',c.leadSource]);return it.length?`<div class="muted small" style="margin-top:10px;line-height:1.8">📇 <b>מארבוקס:</b> ${it.map(([l,v])=>`${esc(l)}: <span dir="auto">${esc(v)}</span>`).join(' · ')}</div>`:''})()}</div>
+  </div>${(()=>{const it=[];const fd=x=>{const m=String(x||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'.'+m[2]+'.'+m[1]:''};if(c.birthDate&&fd(c.birthDate))it.push(['תאריך לידה',fd(c.birthDate)]);if(c.email)it.push(['אימייל',c.email]);if(c.phone2)it.push(['טלפון נוסף',c.phone2]);if(c.address)it.push(['כתובת',c.address]);if(c.height)it.push(['גובה',c.height]);if(c.weight)it.push(['משקל',c.weight]);if(c.leadSource)it.push(['איך הגיע',c.leadSource]);return it.length?`<div class="muted small" style="margin-top:10px;line-height:1.8">📇 <b>מארבוקס:</b> ${it.map(([l,v])=>`${esc(l)}: <span dir="auto">${esc(v)}</span>`).join(' · ')}</div>`:''})()}
+  <h3 style="margin:16px 0 8px">איש קשר לחירום</h3><div class="form-grid">
+   <label class="f" for="p_em_name">שם<input id="p_em_name" value="${esc(em.name||'')}"></label>
+   <label class="f" for="p_em_rel">קרבה<input id="p_em_rel" value="${esc(em.rel||'')}" placeholder="בת, בן זוג…"></label>
+   <label class="f" for="p_em_phone">טלפון<input id="p_em_phone" inputmode="tel" value="${esc(em.phone||'')}"></label></div></div>
+  ${c.arboxNotes?`<div class="card" style="border-color:#a3c4f3;background:color-mix(in srgb,#3b82f6 5%,var(--surface))"><div class="spread" style="flex-wrap:wrap;gap:8px"><h2 style="color:#1d4ed8;margin:0">📋 הערות כלליות מארבוקס</h2><button class="btn ghost sm" data-act="spreadArboxNotes" data-write title="מפזר את הטקסט לשדות המתאימים בתיק">🪄 פיזר לשדות</button></div><p class="muted small" style="margin:4px 0 8px">נמשך אוטומטית מארבוקס ומפוזר לסעיפים בתיק (מטרות, נקודת פתיחה, היסטוריה רפואית, מגבלות). אפשר לתקן בשדות עצמם ולשמור.</p><pre style="white-space:pre-wrap;font:inherit;margin:0;line-height:1.6;font-size:14px">${esc(c.arboxNotes)}</pre></div>`:''}
+  ${!c.arboxNotes&&!c.goalsShort&&!c.medHistory?`<div class="card" style="border-color:var(--warn);background:color-mix(in srgb,var(--warn) 5%,var(--surface))"><p class="small" style="margin:0;color:var(--warn-text,#854d0e)">ℹ️ אין הערות כלליות מארבוקס לעדיין. לאחר ביצוע מפגש ההיכרות ומילוי "📲 התיעוד לשקד", ישלח אוטומטית המידע לתיק.</p></div>`:''}
   <div class="card"><h2>מטרות</h2><div class="grid2">
    <label class="f" for="p_gshort">מטרות קרובות<textarea id="p_gshort" placeholder="למשל: לקום מהכיסא בלי עזרת ידיים, שיפור יציבה, חיזוק כלל הגוף">${esc(c.goalsShort??c.goalText??'')}</textarea></label>
    <label class="f" for="p_glong">מטרת על (לטווח הארוך)<textarea id="p_glong" placeholder="למשל: לטייל עם הנכדים בחו״ל בקיץ">${v('goalsLong')}</textarea></label></div>
 
    <span class="muted small">תחומי מיקוד (קובעים אילו מבדקים מומלצים):</span>
    <div class="row" id="p_goals">${Object.entries(GOALS).map(([k,n])=>`<button class="chip" type="button" aria-pressed="${(c.goals||[]).includes(k)}" data-goal="${k}">${n}</button>`).join('')}</div></div>
-  ${c.arboxNotes?`<div class="card" style="border-color:#a3c4f3;background:color-mix(in srgb,#3b82f6 5%,var(--surface))"><div class="spread" style="flex-wrap:wrap;gap:8px"><h2 style="color:#1d4ed8;margin:0">📋 הערות כלליות מארבוקס</h2><button class="btn ghost sm" data-act="spreadArboxNotes" data-write title="מפזר את הטקסט לשדות המתאימים בתיק">🪄 פיזר לשדות</button></div><p class="muted small" style="margin:4px 0 8px">נמשך אוטומטית מארבוקס ומפוזר לסעיפים בתיק (מטרות, נקודת פתיחה, היסטוריה רפואית, מגבלות). אפשר לתקן בשדות עצמם ולשמור.</p><pre style="white-space:pre-wrap;font:inherit;margin:0;line-height:1.6;font-size:14px">${esc(c.arboxNotes)}</pre></div>`:''}
-  ${c.introDoc&&c.introDocAt?`<div class="card" style="border-color:#86efac;background:color-mix(in srgb,#22c55e 5%,var(--surface))"><h2 style="color:#15803d;margin:0">📝 מה ${esc(String(c.introDocBy||'המאמן').split(' ')[0])} כתב/ה אחרי מפגש ההיכרות</h2><p class="muted small" style="margin:4px 0 8px">המטרות, נקודת הפתיחה והמידע הרפואי מכאן כבר נוספו לסעיפים בתיק</p><pre style="white-space:pre-wrap;font:inherit;margin:0;line-height:1.6;font-size:14px">${esc(c.introDoc)}</pre></div>`:''}
-  ${!c.arboxNotes&&!c.goalsShort&&!c.medHistory?`<div class="card" style="border-color:var(--warn);background:color-mix(in srgb,var(--warn) 5%,var(--surface))"><p class="small" style="margin:0;color:var(--warn-text,#854d0e)">ℹ️ אין הערות כלליות מארבוקס לעדיין. לאחר ביצוע מפגש ההיכרות ומילוי "📲 התיעוד לשקד", ישלח אוטומטית המידע לתיק.</p></div>`:''}
   <div class="card"><h2>היסטוריה רפואית</h2>
    <label class="f" for="p_medhist" style="display:block">
     <span class="f-label">אבחנות / פציעות הווה ועבר / ניתוחים</span>
@@ -2920,10 +2926,7 @@ function tProfile(c){
     <textarea id="p_meds" rows="3" placeholder="למשל: חוסמי בטא – לשים לב לדופק, קומדין – שפשוף/פציעה בזהירות">${v('meds')}</textarea>
    </label>
   </div>
-  <div class="card"><h2>איש קשר לחירום</h2><div class="form-grid">
-   <label class="f" for="p_em_name">שם<input id="p_em_name" value="${esc(em.name||'')}"></label>
-   <label class="f" for="p_em_rel">קרבה<input id="p_em_rel" value="${esc(em.rel||'')}" placeholder="בת, בן זוג…"></label>
-   <label class="f" for="p_em_phone">טלפון<input id="p_em_phone" inputmode="tel" value="${esc(em.phone||'')}"></label></div></div>
+  ${c.introDoc&&c.introDocAt?`<div class="card" style="border-color:#86efac;background:color-mix(in srgb,#22c55e 5%,var(--surface))"><h2 style="color:#15803d;margin:0">📝 מה ${esc(String(c.introDocBy||'המאמן').split(' ')[0])} כתב/ה אחרי מפגש ההיכרות</h2><p class="muted small" style="margin:4px 0 8px">המטרות, נקודת הפתיחה והמידע הרפואי מכאן כבר נוספו לסעיפים בתיק</p><pre style="white-space:pre-wrap;font:inherit;margin:0;line-height:1.6;font-size:14px">${esc(c.introDoc)}</pre></div>`:''}
   <div class="spread"><button class="btn primary" data-act="saveProfile" data-write>שמירת התיק</button>
    ${S.confirmDelClient===c.id?`<span class="row small"><span class="muted">למחוק את ${esc(c.name)} עם כל האימונים והמבדקים? אי אפשר לשחזר.</span><button class="btn danger sm" data-act="delClient" data-write>כן, מחיקה</button><button class="btn ghost sm" data-act="cancelDelClient">ביטול</button></span>`:`<button class="btn ghost sm" data-act="askDelClient" data-write>מחיקת מתאמן</button>`}</div>`;
 }
@@ -3947,7 +3950,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261230120000';
+const APP_V='20261230122000';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
