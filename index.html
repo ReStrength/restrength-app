@@ -1790,13 +1790,17 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   ivRefresh(c.id)},true);
 /* משפט הפתיחה מתמלא לבד ממה שכבר יודעים על המתאמן */
 function ivOpening(c){
-  const f=c.sex==='F',m=c.sex==='M',g=(a,b)=>m?a:f?b:a+'/'+b.slice(-1);
+  const nt=String(c.arboxNotesRaw||c.arboxNotes||''),sx=c.sex||(/(^|[\s,.:])בת \d/.test(nt)?'F':/(^|[\s,.:])בן \d/.test(nt)?'M':'');
+  const f=sx==='F',m=sx==='M',g=(a,b)=>m?a:f?b:a+'/'+b.slice(-1);
+  /* מה שנכתב בגוף שלישי הופך לפנייה ישירה, לפי מגדר */
+  const you=t=>t.replace(/(^|[\s,])(ו?ש?)(לו|לה)(?=[\s,.]|$)/g,'$1$2לך').replace(/(^|[\s,])(ו?ש?)(שלו|שלה)(?=[\s,.]|$)/g,'$1$2שלך')
+    .replace(/(^|[\s,])ש(הוא|היא) /g,'$1ש').replace(/(^|[\s,])(ו?ש)(יוכל|תוכל|ירגיש|תרגיש|יצליח|תצליח)(?=[\s,.]|$)/g,(x,p,sh,v)=>p+sh+'ת'+v.slice(1)+(f?'י':''));
   const clean=t=>String(t||'').replace(/\([^)]*(ארבוקס|\d{1,2}[./]\d{1,2})[^)]*\)/g,'').replace(/\s*\n+\s*/g,', ').replace(/\s{2,}/g,' ').replace(/^[\s,.;]+|[\s,.;]+$/g,'');
   const age=ageOf(c),st=clean(c.goalStart);
   const span=st.match(/(\d+\s*(?:שנים|שנה|חודשים|שבועות)|כמה (?:שנים|חודשים)|שנתיים|חצי שנה|שנה|חודשיים)/);
   const never=/(אף פעם|מעולם)[^,.]{0,20}(התאמ[נן]|אימון|חדר)|אין (לו |לה )?ניסיון|ללא ניסיון|לא התאמ[נן]\S* (אף פעם|מעולם)/.test(st);
   const exp=never?'עוד לא התאמנת בעבר':span&&/לפני|לא התאמ[נן]|הפסק/.test(st)?'התאמנת לאחרונה לפני '+span[1]:'';
-  const goal=clean(c.goalsShort||c.goalText).replace(/(^|, |\. )(הוא |היא )?(רוצה|מעוניין|מעוניינת) /g,'$1').replace(/(^|\s)(לו|לה)(?=\s)/g,'$1לך');
+  const goal=you(clean(c.goalsShort||c.goalText).replace(/^(הוא |היא )?(רוצה|מעוניין|מעוניינת) /,'').replace(/(,|\.) (וגם )?(הוא |היא )?(רוצה|מעוניין|מעוניינת) /g,' וגם $4 '));
   const pain=[c.limits,c.medHistory].map(clean).filter(x=>x&&!/^(אין|ללא|לא)( |$)/.test(x)).filter((x,i,a)=>a.indexOf(x)===i).join(', ');
   if(!age&&!exp&&!goal&&!pain) return '';
   const hurt=/כא[בי]|כואב/.test(pain);
@@ -1815,7 +1819,7 @@ function introCard(list){const pair=list.length>1;
   <div class="card iscript" style="${box}">${h('1. קבלת פנים')}<div>מזגן ומוזיקה מראש, יוצאים לקבל אותו בחיוך <b>ומתיישבים לדבר</b>. אם יש אימון במקביל יושבים בקליניקה או במשרד.</div></div>
   <div class="card iscript" style="${box}">${h('2. שיחת פתיחה – בישיבה')}
    <ul style="margin:0;padding-inline-start:22px">
-    <li>מציגים מה שכבר יודעים לגבי גיל, ניסיון, מטרה וכאבים, לדוגמא:<br><span style="color:var(--muted,#6b6b6b);font-size:17px">"הבנתי שאתה בן 67, התאמנת לאחרונה לפני 4 שנים, המטרה שלך להרגיש חזק ובטוח בגוף יותר ביומיום, ויש לך כאבים בגב התחתון. לכן נעבוד בהדרגה ואשמח שתגיד לי אם ומתי אתה מרגיש את הגב, כדי שאדע להתאים לך כל תרגיל."</span>${list.map(c=>{const t=ivOpening(c);return t?`<div data-ivopen="${c.id}" style="margin-top:8px;padding:10px 14px;border:3px solid #2b8a3e;border-radius:12px;background:#ebfbee"><b>להגיד${pair?' ל'+esc(ivFirst(c)):''}:</b><br><span style="${IV_G}">"${esc(t)}"</span></div>`:''}).join('')}</li>
+    <li>מציגים מה שכבר יודעים לגבי גיל, ניסיון, מטרה וכאבים${list.map(c=>{const t=ivOpening(c);return t?`<div data-ivopen="${c.id}" style="margin-top:8px;padding:10px 14px;border:3px solid #2b8a3e;border-radius:12px;background:#ebfbee"><b>להגיד${pair?' ל'+esc(ivFirst(c)):''}:</b><br><span style="${IV_G}">"${esc(t)}"</span></div>`:''}).join('')}</li>
     <li style="margin-top:28px"><span style="${IV_G}">"אשמח לדעת מה הכי חשוב לך לשפר בגוף או בהרגשה?"</span> <b>(לחכות לתשובה)</b></li>
     <li style="margin-top:10px">אחרי התשובה: <span style="${IV_G}">"למה?"</span></li>
    </ul>
@@ -3975,7 +3979,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261230143000';
+const APP_V='20261230150000';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
