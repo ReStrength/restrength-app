@@ -1809,18 +1809,16 @@ function ivOpening(c){
   return `הבנתי ש${bits.join(', ')}. לכן נעבוד בהדרגה ואשמח ${g('שתגיד','שתגידי')} לי אם ומתי ${part?g('אתה מרגיש ','את מרגישה ')+part:g('אתה מרגיש','את מרגישה')+' כאב או חוסר נוחות'}, כדי שאדע להתאים לך כל תרגיל.`;
 }
 function introCard(list){const pair=list.length>1;
-  const knownBlocks=list.map(c=>clientKnownHtml(c,pair)).join('');
-  const hasKnown=knownBlocks.trim().length>0;
   const h=t=>`<div style="font-size:23px;font-weight:900;margin:0 0 4px">${t}</div>`;
   const box='border:3px solid #f5b800;background:#fffbea;font-size:20px;line-height:1.75';
   return `<div class="card" style="border:4px solid #e8590c;background:#fff4e6;font-size:23px;font-weight:900;line-height:1.6">⭐ המפגש הוא 50 דקות. כותבים את ההמלצה ולוחצים "שליחה לשקד" – לא הולכים בלי לשלוח.</div>
   <div class="card iscript" style="${box}">${h('1. קבלת פנים')}<div>מזגן ומוזיקה מראש, יוצאים לקבל אותו בחיוך <b>ומתיישבים לדבר</b>. אם יש אימון במקביל יושבים בקליניקה או במשרד.</div></div>
   <div class="card iscript" style="${box}">${h('2. שיחת פתיחה – בישיבה')}
    <ul style="margin:0;padding-inline-start:22px">
-    <li>מציגים מה שכבר יודעים${hasKnown?' (ראו למטה)':''} לגבי גיל, ניסיון, מטרה וכאבים, לדוגמא:<br><span style="color:var(--muted,#6b6b6b);font-size:17px">"הבנתי שאתה בן 67, התאמנת לאחרונה לפני 4 שנים, המטרה שלך להרגיש חזק ובטוח בגוף יותר ביומיום, ויש לך כאבים בגב התחתון. לכן נעבוד בהדרגה ואשמח שתגיד לי אם ומתי אתה מרגיש את הגב, כדי שאדע להתאים לך כל תרגיל."</span>${list.map(c=>{const t=ivOpening(c);return t?`<div data-ivopen="${c.id}" style="margin-top:8px;padding:10px 14px;border:3px solid #2b8a3e;border-radius:12px;background:#ebfbee"><b>להגיד${pair?' ל'+esc(ivFirst(c)):''}:</b><br><span style="${IV_G}">"${esc(t)}"</span></div>`:''}).join('')}</li>
-    <li><span style="${IV_G}">"אשמח לדעת מה הכי חשוב לך לשפר בגוף או בהרגשה?"</span> <b>(לחכות לתשובה)</b></li>
-    <li>אחרי התשובה: <span style="${IV_G}">"למה?"</span></li>
-   </ul>${hasKnown?knownBlocks:''}
+    <li>מציגים מה שכבר יודעים לגבי גיל, ניסיון, מטרה וכאבים, לדוגמא:<br><span style="color:var(--muted,#6b6b6b);font-size:17px">"הבנתי שאתה בן 67, התאמנת לאחרונה לפני 4 שנים, המטרה שלך להרגיש חזק ובטוח בגוף יותר ביומיום, ויש לך כאבים בגב התחתון. לכן נעבוד בהדרגה ואשמח שתגיד לי אם ומתי אתה מרגיש את הגב, כדי שאדע להתאים לך כל תרגיל."</span>${list.map(c=>{const t=ivOpening(c);return t?`<div data-ivopen="${c.id}" style="margin-top:8px;padding:10px 14px;border:3px solid #2b8a3e;border-radius:12px;background:#ebfbee"><b>להגיד${pair?' ל'+esc(ivFirst(c)):''}:</b><br><span style="${IV_G}">"${esc(t)}"</span></div>`:''}).join('')}</li>
+    <li style="margin-top:28px"><span style="${IV_G}">"אשמח לדעת מה הכי חשוב לך לשפר בגוף או בהרגשה?"</span> <b>(לחכות לתשובה)</b></li>
+    <li style="margin-top:10px">אחרי התשובה: <span style="${IV_G}">"למה?"</span></li>
+   </ul>
    ${list.map(c=>`<label style="display:block;margin-top:10px;font-weight:900">🎯 מה חשוב ולמה${pair?' – '+esc(ivFirst(c)):''}:<textarea data-ivgoal="${c.id}" rows="2" style="width:100%;font-size:19px;margin-top:4px;background:#fff" placeholder="כותבים במילים שלו, למשל: לקום מהספה לבד, כדי לא להיות תלוי">${esc(ivState(c).goal)}</textarea></label>`).join('')}</div>
   <div class="card iscript" style="${box}">${h('3. רגע לפני שעומדים')}<span style="${IV_G}">"האימון היום לא אמור להיות קשה. אצלנו מתחילים קל ומתקדמים בהדרגה – כדי לבנות כוח לאורך זמן ולצאת מכל אימון בהרגשה טובה."</span></div>`}
 function balHtml(list){const L=INTRO_WARM.split('\n');const pair=(list||[]).length>1;
@@ -3977,7 +3975,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261230140000';
+const APP_V='20261230143000';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
