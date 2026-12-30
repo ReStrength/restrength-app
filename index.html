@@ -1788,6 +1788,26 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
     document.querySelectorAll(`[data-ivbal="${c.id}"]`).forEach(el=>{el.innerHTML=ivMarkBtns(c.id,'שיווי משקל',true)});}
   else{const want=b.dataset.ivsay==='1';if(want){const names=JSON.parse(b.dataset.names);if(ivChosen(c,names).length>=3){toast('עד שלושה משפטים – קודם מורידים אחד');return}}ivSave(c,{say:{[k]:want}})}
   ivRefresh(c.id)},true);
+/* משפט הפתיחה מתמלא לבד ממה שכבר יודעים על המתאמן */
+function ivOpening(c){
+  const f=c.sex==='F',m=c.sex==='M',g=(a,b)=>m?a:f?b:a+'/'+b.slice(-1);
+  const clean=t=>String(t||'').replace(/\([^)]*(ארבוקס|\d{1,2}[./]\d{1,2})[^)]*\)/g,'').replace(/\s*\n+\s*/g,', ').replace(/\s{2,}/g,' ').replace(/^[\s,.;]+|[\s,.;]+$/g,'');
+  const age=ageOf(c),st=clean(c.goalStart);
+  const span=st.match(/(\d+\s*(?:שנים|שנה|חודשים|שבועות)|כמה (?:שנים|חודשים)|שנתיים|חצי שנה|שנה|חודשיים)/);
+  const never=/(אף פעם|מעולם)[^,.]{0,20}(התאמ[נן]|אימון|חדר)|אין (לו |לה )?ניסיון|ללא ניסיון|לא התאמ[נן]\S* (אף פעם|מעולם)/.test(st);
+  const exp=never?'עוד לא התאמנת בעבר':span&&/לפני|לא התאמ[נן]|הפסק/.test(st)?'התאמנת לאחרונה לפני '+span[1]:'';
+  const goal=clean(c.goalsShort||c.goalText).replace(/(^|, |\. )(הוא |היא )?(רוצה|מעוניין|מעוניינת) /g,'$1').replace(/(^|\s)(לו|לה)(?=\s)/g,'$1לך');
+  const pain=[c.limits,c.medHistory].map(clean).filter(x=>x&&!/^(אין|ללא|לא)( |$)/.test(x)).filter((x,i,a)=>a.indexOf(x)===i).join(', ');
+  if(!age&&!exp&&!goal&&!pain) return '';
+  const hurt=/כא[בי]|כואב/.test(pain);
+  const part=!hurt?'':/גב/.test(pain)?'את הגב':/ברכ|ברך/.test(pain)?'את הברכיים':/כת[פף]/.test(pain)?'את הכתף':/צוואר/.test(pain)?'את הצוואר':/ירך|ירכ/.test(pain)?'את הירך':/קרסול/.test(pain)?'את הקרסול':'';
+  const bits=[];
+  if(age) bits.push(g('אתה בן ','את בת ')+age);
+  if(exp) bits.push(exp);
+  if(goal) bits.push('המטרה שלך היא '+goal);
+  if(pain) bits.push((bits.length?'ו':'')+'יש לך '+pain);
+  return `הבנתי ש${bits.join(', ')}. לכן נעבוד בהדרגה ואשמח ${g('שתגיד','שתגידי')} לי אם ומתי ${part?g('אתה מרגיש ','את מרגישה ')+part:g('אתה מרגיש','את מרגישה')+' כאב או חוסר נוחות'}, כדי שאדע להתאים לך כל תרגיל.`;
+}
 function introCard(list){const pair=list.length>1;
   const knownBlocks=list.map(c=>clientKnownHtml(c,pair)).join('');
   const hasKnown=knownBlocks.trim().length>0;
@@ -1797,7 +1817,7 @@ function introCard(list){const pair=list.length>1;
   <div class="card iscript" style="${box}">${h('1. קבלת פנים')}<div>מזגן ומוזיקה מראש, יוצאים לקבל אותו בחיוך <b>ומתיישבים לדבר</b>. אם יש אימון במקביל יושבים בקליניקה או במשרד.</div></div>
   <div class="card iscript" style="${box}">${h('2. שיחת פתיחה – בישיבה')}
    <ul style="margin:0;padding-inline-start:22px">
-    <li>מציגים מה שכבר יודעים${hasKnown?' (ראו למטה)':''} לגבי גיל, ניסיון, מטרה וכאבים, בצורה הזו:<br><span style="${IV_G}">"הבנתי שאתה בן 67, התאמנת לאחרונה לפני 4 שנים, המטרה שלך להרגיש חזק ובטוח בגוף יותר ביומיום, ויש לך כאבים בגב התחתון. לכן נעבוד בהדרגה ואשמח שתגיד לי אם ומתי אתה מרגיש את הגב, כדי שאדע להתאים לך כל תרגיל."</span></li>
+    <li>מציגים מה שכבר יודעים${hasKnown?' (ראו למטה)':''} לגבי גיל, ניסיון, מטרה וכאבים, לדוגמא:<br><span style="color:var(--muted,#6b6b6b);font-size:17px">"הבנתי שאתה בן 67, התאמנת לאחרונה לפני 4 שנים, המטרה שלך להרגיש חזק ובטוח בגוף יותר ביומיום, ויש לך כאבים בגב התחתון. לכן נעבוד בהדרגה ואשמח שתגיד לי אם ומתי אתה מרגיש את הגב, כדי שאדע להתאים לך כל תרגיל."</span>${list.map(c=>{const t=ivOpening(c);return t?`<div data-ivopen="${c.id}" style="margin-top:8px;padding:10px 14px;border:3px solid #2b8a3e;border-radius:12px;background:#ebfbee"><b>להגיד${pair?' ל'+esc(ivFirst(c)):''}:</b><br><span style="${IV_G}">"${esc(t)}"</span></div>`:''}).join('')}</li>
     <li><span style="${IV_G}">"אשמח לדעת מה הכי חשוב לך לשפר בגוף או בהרגשה?"</span> <b>(לחכות לתשובה)</b></li>
     <li>אחרי התשובה: <span style="${IV_G}">"למה?"</span></li>
    </ul>${hasKnown?knownBlocks:''}
@@ -3957,7 +3977,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261230133000';
+const APP_V='20261230140000';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
