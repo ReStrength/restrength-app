@@ -212,6 +212,7 @@ label.f.inline{flex-direction:row;align-items:center;gap:6px}
 @media (min-width:701px){.sheet thead{top:95px}}
 .sheet thead tr:first-child th{font-size:16px;letter-spacing:.02em}
 .sheet th.grp-res{background:var(--accent)}
+.sheet thead th:not(.grp-res),.gtable thead th{background:var(--band)!important;color:#fff!important}
 .sheet td{border:1px solid var(--line);padding:0;vertical-align:middle;text-align:center}
 .sheet td.tag{font-family:var(--f-display);color:var(--accent-text);font-size:21px;min-width:50px;background:var(--surface-2)}
 .sheet tr.ssr td.tag{background:var(--accent-soft)}
@@ -1743,7 +1744,7 @@ const IV_SAY=[
  {re:/שכיבות/,work:'שכיבות סמיכה (דחיפה עם הידיים) כדי להצליח לפתוח דלתות כבדות, לדחוף עגלה ולקום מהרצפה למקרה הצורך',parts:['זה יעזור לך לבנות כוח דחיפה ל',['דלתות כבדות',/דלת/],', ',['לדחוף עגלה',/עגלה|לדחוף|דחיפ/],' וגם נותן בסיס ',['לקום מהרצפה למקרה הצורך',/לקום מהרצפה|מהרצפה לקום|נפילה|ליפול|נפל/]]},
  {re:/הינג|דדליפט/,work:'הרמת משקל עם גב ישר כדי להצליח להרים שקית קניות, מזוודה או חפץ מהרצפה כשהגב מוגן',parts:['זה יעזור לך להרים ',['שקית קניות',/קניות|שקית|שקיות|לסחוב/],', ',['מזוודה',/מזווד/],' או ',['חפץ מהרצפה',/חפץ|להרים|להתכופף|נכד|נכדה/],' כשהגב מוגן והירכיים עושות את העבודה']},
  {re:/משיכה/,work:'משיכה עם הידיים כדי להצליח לסגור תריס בקלות, למשוך דלת ולהישאר יציבים בתנועה',parts:['זה מחזק את המשיכה של הידיים והשכמות, ',['לסגור תריס בקלות',/תריס/],', ',['למשוך דלת',/דלת|למשוך/],' או ',['להחזיק את עצמך יציב כשאתה זז',/יציב|יציבה/]]},
- {re:/לחיצת כתפיים/,work:'הרמת משקולות מעל הראש כדי להצליח להגיע למדף גבוה, להרים קופסה ולהכניס כלים לארון',parts:['זה יעזור לך ',['להגיע למדף גבוה בקלות',/מדף|להגיע גבוה|להגיע למקומות גבוהים/],', ',['להרים קופסה למדף',/קופסה|ארגז/],', ',['להכניס כלי לארון',/ארון|כלים/],' ו',['להרגיש בטוח בטווח המלא של הכתף',/כתף|כתפיים/]]},
+ {re:/לחיצת כתפיים/,work:'הרמת משקולות מעל הראש כדי להצליח להגיע למדף גבוה, להרים קופסה, להכניס כלים לארון ולהרים את הנכדים',parts:['זה יעזור לך ',['להגיע למדף גבוה בקלות',/מדף|להגיע גבוה|להגיע למקומות גבוהים/],', ',['להרים קופסה למדף',/קופסה|ארגז/],', ',['להכניס כלי לארון',/ארון|כלים/],' ו',['להרגיש בטוח להרים את הנכדים',/נכד|כתף|כתפיים/]]},
  {re:/אלכסונים/,work:'סיבוב הגוף באלכסון כדי להצליח להסתכל אחורה בנהיגה, להושיט יד הצידה ולא לאבד שיווי משקל',parts:['זה יעזור לך בשליטה בסיבוב של עמוד השדרה ובבלימת הגוף, ',['להסתכל אחורה בנהיגה',/נהיג|לנהוג|אחורה/],', ',['להושיט יד הצידה',/הצידה|להסתובב|סיבוב/],' ו',['לא לאבד שיווי משקל',/שיווי משקל|איזון/]]}];
 function ivWork(k){if(k==='שיווי משקל')return 'תרגילי שיווי משקל כדי ללכת בביטחון ולא ליפול';const e=ivEntry(k);if(e)return e.work;
   if(/מדרגה/.test(k))return 'עלייה על מדרגה כדי להצליח לעלות ולרדת מדרגות בביטחון';if(/מרפק/.test(k))return 'כפיפת מרפקים (הרמת משקולות בידיים) כדי לחזק את הזרועות';return k}
@@ -1755,13 +1756,13 @@ function ivWants(c){return [ivState(c).goal,c.goalsShort,c.goalText,c.arboxNotes
 function ivKey(name){return String(name||'').trim().replace(/[.~\/\[\]*]/g,'')}
 /* אילו תרגילים מסומנים "להגיד": בחירה ידנית של המאמן, ואחרת עד 2 לפי מה שהמתאמן אמר */
 function ivChosen(c,names){const v=ivState(c);const want=ivWants(c);const auto=names.map((n,i)=>({n,i,sc:ivScore(n,want)})).filter(x=>x.sc&&v.say[ivKey(x.n)]!==false).sort((a,b)=>b.sc-a.sc||a.i-b.i);
-  const manual=names.filter(n=>v.say[ivKey(n)]===true);return [...manual,...auto.map(x=>x.n).filter(n=>!manual.includes(n))].slice(0,2)}
+  const manual=names.filter(n=>v.say[ivKey(n)]===true);return [...manual,...auto.map(x=>x.n).filter(n=>!manual.includes(n))].slice(0,3)}
 function ivMarkBtns(cid,key,big){const c=clientById(cid);const on=ivState(c).marks[key]==='work';
-  return `<button type="button" data-ivmark="work" data-cid="${cid}" data-key="${esc(key)}" aria-pressed="${on}" style="border:3px solid #d9480f;border-radius:999px;padding:${big?'12px 34px':'10px 26px'};font-weight:900;font-size:${big?24:21}px;cursor:pointer;background:${on?'#d9480f':'#fff'};color:${on?'#fff':'#d9480f'}">⚠ צריך לעבוד</button>${on?`<div style="margin-top:6px;font-size:${big?21:18}px;color:#d9480f;font-weight:800">🗣️ אומרים: "מעולה שראינו את זה – אפשר לשפר את זה מהר יחסית"</div>`:''}`}
+  return `<button type="button" data-ivmark="work" data-cid="${cid}" data-key="${esc(key)}" aria-pressed="${on}" style="border:3px solid #d9480f;border-radius:999px;padding:${big?'12px 34px':'10px 26px'};font-weight:900;font-size:${big?24:21}px;cursor:pointer;background:${on?'#d9480f':'#fff'};color:${on?'#fff':'#d9480f'}">⚠ צריך לעבוד</button>${on?`<div style="margin-top:6px;font-size:${big?21:18}px;color:#d9480f;font-weight:800">אומרים: "מעולה שראינו את זה – אפשר לשפר את זה מהר יחסית"</div>`:''}`}
 function ivRowInner(cid,name,names,withName){const c=clientById(cid);if(!c)return '';const e=ivEntry(name);const goal=ivWants(c);let say='';
   if(e){const on=ivChosen(c,names).includes(name);
     const btn=`<button type="button" data-ivsay="${on?'0':'1'}" data-cid="${cid}" data-key="${esc(ivKey(name))}" data-names="${esc(JSON.stringify(names))}" style="border:3px solid #2b8a3e;border-radius:999px;background:#fff;color:#2b8a3e;padding:10px 26px;font-size:21px;font-weight:900;cursor:pointer">${on?'✕ לא להגיד':'💬 להגיד כאן'}</button>`;
-    say=on?`<div style="padding:8px 12px;border-radius:10px;background:#ebfbee;border:2px solid #69db7c;font-size:19px;line-height:1.6;margin-bottom:8px">🗣️ <span style="${IV_G}">"${e.parts.map(x=>Array.isArray(x)?(x[1].test(goal)?`<mark style="background:#ffe066;padding:0 3px;border-radius:4px">${x[0]}</mark>`:x[0]):x).join('')}"</span> ${btn}</div>`:`<div style="margin-bottom:8px">${btn}</div>`;}
+    say=on?`<div style="padding:8px 12px;border-radius:10px;background:#ebfbee;border:2px solid #69db7c;font-size:19px;line-height:1.6;margin-bottom:8px"><span style="${IV_G}">"${e.parts.map(x=>Array.isArray(x)?(x[1].test(goal)?`<mark style="background:#ffe066;padding:0 3px;border-radius:4px">${x[0]}</mark>`:x[0]):x).join('')}"</span> ${btn}</div>`:`<div style="margin-bottom:8px">${btn}</div>`;}
   return `${withName?`<b>${esc(ivFirst(c))}:</b> `:''}${say}${ivMarkBtns(cid,ivKey(name))}`}
 function ivRow(d,cid,name,span,withName){if(!d.intro||!name)return '';const names=(d.exercises||[]).filter(x=>x.name&&(!x.owner||x.owner===cid)).map(x=>x.name);
   return `<tr class="ivrow"><td colspan="${span}" style="text-align:start;padding:8px 12px;background:#f8f9fa"><div data-ivrow="${cid}" data-name="${esc(name)}" data-names="${esc(JSON.stringify(names))}" data-wn="${withName?1:0}">${ivRowInner(cid,name,names,withName)}</div></td></tr>`}
@@ -1786,7 +1787,7 @@ let _ivT;document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ivmark],[data-ivsay]');if(!b||!S.canWrite)return;e.preventDefault();e.stopPropagation();const c=clientById(b.dataset.cid);if(!c)return;const k=b.dataset.key;
   if(b.dataset.ivmark){const cur=ivState(c).marks[k]||'';ivSave(c,{marks:{[k]:cur===b.dataset.ivmark?'':b.dataset.ivmark}});ivSyncDoc(ivList(c.id));
     document.querySelectorAll(`[data-ivbal="${c.id}"]`).forEach(el=>{el.innerHTML=ivMarkBtns(c.id,'שיווי משקל',true)});}
-  else{const want=b.dataset.ivsay==='1';if(want){const names=JSON.parse(b.dataset.names);if(ivChosen(c,names).length>=2){toast('עד שני משפטים – קודם מורידים אחד');return}}ivSave(c,{say:{[k]:want}})}
+  else{const want=b.dataset.ivsay==='1';if(want){const names=JSON.parse(b.dataset.names);if(ivChosen(c,names).length>=3){toast('עד שלושה משפטים – קודם מורידים אחד');return}}ivSave(c,{say:{[k]:want}})}
   ivRefresh(c.id)},true);
 function introCard(list){const pair=list.length>1;
   const knownBlocks=list.map(c=>clientKnownHtml(c,pair)).join('');
@@ -3489,7 +3490,7 @@ document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.matches||!t.m
   const upd=()=>{raf=0;try{const top=document.querySelector('.top');const off=top?Math.max(0,Math.round(top.getBoundingClientRect().bottom)):0;
     document.querySelectorAll('#main table.sheet,#main table.gtable').forEach(tb=>{const th=tb.tHead;if(!th)return;const r=tb.getBoundingClientRect();const hh=th.offsetHeight||0;
       let dy=0;if(r.top<off&&r.bottom-hh-60>off)dy=Math.round(off-r.top);
-      if(tb._dy===dy)return;tb._dy=dy;th.querySelectorAll('th').forEach(c=>{c.style.transform=dy?'translateY('+dy+'px)':'';c.style.position=dy?'relative':'';c.style.zIndex=dy?'4':''})})}catch(e){}};
+      if(tb._dy===dy)return;tb._dy=dy;th.querySelectorAll('th').forEach(c=>{c.style.transform=dy?'translateY('+dy+'px)':'';if(dy){c.style.setProperty('position','relative','important');c.style.zIndex='20'}else{c.style.removeProperty('position');c.style.zIndex=''}})})}catch(e){}};
   const req=()=>{if(!raf)raf=requestAnimationFrame(upd)};
   window.addEventListener('scroll',req,{passive:true,capture:true});window.addEventListener('resize',req);
   const start=()=>{const m=document.getElementById('main');if(m)new MutationObserver(req).observe(m,{childList:true,subtree:true});req()};
@@ -3957,7 +3958,7 @@ async function boot(){
     scheduleRender()},dbErr);
   render();
 }
-const APP_V='20261230125000';
+const APP_V='20261230130000';
 document.addEventListener('wheel',function(e){var a=document.activeElement;if(a&&a.type==='number'&&a.contains(e.target))a.blur()},{passive:true});
 async function checkUpdate(){try{const r=await fetch('index.html?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='([^']+)'/);
   if(m&&m[1]!==APP_V&&m[1]!=='__BUILD__'&&!Object.values(writers).some(w=>w.pending||w.running)){location.reload()}}catch(e){}}
